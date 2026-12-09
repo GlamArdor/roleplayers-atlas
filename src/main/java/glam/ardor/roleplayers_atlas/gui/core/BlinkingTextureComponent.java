@@ -1,7 +1,7 @@
 package glam.ardor.roleplayers_atlas.gui.core;
 
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
@@ -46,7 +46,7 @@ public class BlinkingTextureComponent extends Component {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
 		long currentTime = System.currentTimeMillis();
 		if (lastTickTime + blinkTime < currentTime) {
 			lastTickTime = currentTime;
@@ -56,6 +56,6 @@ public class BlinkingTextureComponent extends Component {
 	}
 
 	protected void drawImage(GuiGraphicsExtractor context, int argb) {
-		context.blit(RenderPipelines.GUI_TEXTURED, texture, getGuiX(), getGuiY(), 0, 0, getWidth(), getHeight(), getWidth(), getHeight(), argb);
+		context.blit(GuiPipeline.TEXTURED, texture, getGuiX(), getGuiY(), 0, 0, getWidth(), getHeight(), getWidth(), getHeight(), argb);
 	}
 }

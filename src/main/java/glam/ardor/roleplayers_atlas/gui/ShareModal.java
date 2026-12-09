@@ -71,7 +71,9 @@ public class ShareModal extends Component {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			int x = getGuiX();
 			int y = getGuiY();
 			int top = listTop();
@@ -88,7 +90,7 @@ public class ShareModal extends Component {
 			if (isSelected()) context.fill(bx + 2, by + 2, bx + 7, by + 7, 0xFF7A4A1E);
 			context.text(font, font.plainSubstrByWidth(entry.label, getWidth() - 17), bx + 13, y + 5, 0xFFF0E4C8, true);
 			context.disableScissor();
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 		}
 
 		@Override
@@ -128,7 +130,9 @@ public class ShareModal extends Component {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			setSelected(allIncluded());
 			int x = getGuiX();
 			int y = getGuiY();
@@ -147,7 +151,7 @@ public class ShareModal extends Component {
 			context.fill(bx + 14, by + 1, bx + 21, by + 8, 0xFF000000 | (layer.color() & 0xFFFFFF));
 			context.text(font, font.plainSubstrByWidth(layer.name(), getWidth() - 30), bx + 26, y + 5, 0xFFF0E4C8, true);
 			context.disableScissor();
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 		}
 
 		@Override
@@ -170,7 +174,9 @@ public class ShareModal extends Component {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			int x = getGuiX();
 			int y = getGuiY();
 			int top = listTop();
@@ -185,7 +191,7 @@ public class ShareModal extends Component {
 			// The world being played on right now is the one nearly everybody wants.
 			context.text(font, label + count, x + 3, y + 5, source.current() ? 0xFFFFE9A8 : 0xFFF0E4C8, true);
 			context.disableScissor();
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 		}
 
 		@Override
@@ -215,7 +221,9 @@ public class ShareModal extends Component {
 		private final int count;
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			int x = getGuiX();
 			int y = getGuiY();
 			int top = listTop();
@@ -232,7 +240,7 @@ public class ShareModal extends Component {
 			int room = getWidth() - 17 - font.width(count);
 			context.text(font, font.plainSubstrByWidth(set, room) + count, bx + 13, y + 5, 0xFFF0E4C8, true);
 			context.disableScissor();
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 		}
 
 		@Override
@@ -256,7 +264,9 @@ public class ShareModal extends Component {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			int x = getGuiX();
 			int y = getGuiY();
 			int top = listTop();
@@ -267,7 +277,7 @@ public class ShareModal extends Component {
 			if (!isClipped && isMouseOver(mouseX, mouseY) && mouseY >= top && mouseY < bottom) context.fill(x, y, x + getWidth(), y + getHeight(), 0x22FFFFFF);
 			context.text(font, font.plainSubstrByWidth(name, getWidth() - 6), x + 3, y + 5, 0xFFF0E4C8, true);
 			context.disableScissor();
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 		}
 
 		@Override
@@ -320,7 +330,7 @@ public class ShareModal extends Component {
 	private void select(Path file) {
 		selectedFile = file;
 		preview = MapShare.peek(file, dim);
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.25F));
 	}
 
 	/** Reads one of Xaero's files and lists its sets to pick from. */
@@ -330,7 +340,7 @@ public class ShareModal extends Component {
 		chosenSets.clear();
 		chosenSets.addAll(glam.ardor.roleplayers_atlas.XaeroImport.sets(xaeroWaypoints).keySet());
 		rebuildSetBox();
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.25F));
 	}
 
 	private void rebuildSetBox() {
@@ -620,7 +630,7 @@ public class ShareModal extends Component {
 		int written = glam.ardor.roleplayers_atlas.XaeroImport.importWaypoints(chosen, dim, setsAsLayers);
 		if (player != null) {
 			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.share.xaeroImported", written));
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.VILLAGER_WORK_CARTOGRAPHER), 1F, 0.25F));
 		}
 		if (getParent() instanceof AtlasScreen screen) {
 			screen.rebuildLayerTabs();
@@ -638,49 +648,49 @@ public class ShareModal extends Component {
 				return;
 			}
 			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.share.imported", result.landmarks(), result.regions(), result.corrections()));
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.VILLAGER_WORK_CARTOGRAPHER), 1F, 0.25F));
 		}
 		if (getParent() instanceof AtlasScreen screen) screen.updateBookmarkerList();
 		closeChild();
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
 		context.fill(0, 0, this.width, this.height, 0x66000000);
 		drawCentered(context, net.minecraft.network.chat.Component.translatable(importMode ? "gui.roleplayers_atlas.share.importTitle" : "gui.roleplayers_atlas.share.title"), this.height / 2 - 84, 0xDDDDDD, true);
 
-		btnExport.visible = !importMode;
-		btnTerrain.visible = !importMode;
-		btnCorrections.visible = !importMode;
-		btnAuthor.visible = !importMode;
-		btnAll.visible = !importMode;
-		btnNone.visible = !importMode;
+		btnExport.setVisible(!importMode);
+		btnTerrain.setVisible(!importMode);
+		btnCorrections.setVisible(!importMode);
+		btnAuthor.setVisible(!importMode);
+		btnAll.setVisible(!importMode);
+		btnNone.setVisible(!importMode);
 		nameField.setVisible(!importMode);
 		// Nothing to correct with is not worth offering as a choice.
 		btnCorrections.active = !glam.ardor.roleplayers_atlas.BiomeOverrides.all().isEmpty()
 			|| !glam.ardor.roleplayers_atlas.BiomeOverrides.ownPatches(dim).isEmpty()
 			|| glam.ardor.roleplayers_atlas.CityPaint.ownCount(dim) > 0;
 		btnExport.active = includeTerrain || (includeCorrections && btnCorrections.active) || entries.stream().anyMatch(e -> e.included);
-		btnTakeIn.visible = importMode;
+		btnTakeIn.setVisible(importMode);
 		btnTakeIn.active = fromXaero
 			? selectedXaero != null && !chosenWaypoints().isEmpty()
 			: selectedFile != null && preview != null && preview.sameDimension();
 		// Switching source is only offered where Xaero has left something behind.
-		btnSource.visible = importMode && glam.ardor.roleplayers_atlas.XaeroImport.present();
-		btnSetsAsLayers.visible = importMode && fromXaero;
-		if (btnSource.visible) btnSource.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnSetsAsLayers.visible) btnSetsAsLayers.extractRenderState(context, mouseX, mouseY, partialTick);
+		btnSource.setVisible(importMode && glam.ardor.roleplayers_atlas.XaeroImport.present());
+		btnSetsAsLayers.setVisible(importMode && fromXaero);
+		if (btnSource.isVisible()) btnSource.extractRenderState(context);
+		if (btnSetsAsLayers.isVisible()) btnSetsAsLayers.extractRenderState(context);
 		btnImport.setMessage(net.minecraft.network.chat.Component.translatable(importMode ? "gui.roleplayers_atlas.share.back" : "gui.roleplayers_atlas.share.import"));
 		btnImport.setTooltip(Tooltip.create(net.minecraft.network.chat.Component.translatable(importMode ? "gui.roleplayers_atlas.share.back.tooltip" : "gui.roleplayers_atlas.share.import.tooltip")));
 
 		if (!importMode) {
-			nameField.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnTerrain.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnCorrections.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnAuthor.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnAll.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnNone.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnExport.extractRenderState(context, mouseX, mouseY, partialTick);
+			nameField.extractRenderState(context);
+			btnTerrain.extractRenderState(context);
+			btnCorrections.extractRenderState(context);
+			btnAuthor.extractRenderState(context);
+			btnAll.extractRenderState(context);
+			btnNone.extractRenderState(context);
+			btnExport.extractRenderState(context);
 			// Darker backgrounds + headers over the lists.
 			String[] headers = {"share.markers", "share.labels", "share.zones", "share.routes", "share.layersCol"};
 			for (int i = 0; i < COL_COUNT; i++) {
@@ -709,11 +719,11 @@ public class ShareModal extends Component {
 				renderPreview(context);
 			}
 		}
-		if (btnTakeIn.visible) btnTakeIn.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnImport.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnFolder.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnCancel.extractRenderState(context, mouseX, mouseY, partialTick);
-		super.extractRenderState(context, mouseX, mouseY, partialTick);
+		if (btnTakeIn.isVisible()) btnTakeIn.extractRenderState(context);
+		btnImport.extractRenderState(context);
+		btnFolder.extractRenderState(context);
+		btnCancel.extractRenderState(context);
+		super.extractRenderState(context);
 	}
 
 	/**

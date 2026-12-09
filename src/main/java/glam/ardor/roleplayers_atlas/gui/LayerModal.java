@@ -56,7 +56,7 @@ public class LayerModal extends Component {
 		this.selectedColor = DyeColor.WHITE;
 		if (editing != null) {
 			for (DyeColor color : DyeColor.values()) {
-				if (color.getTextureDiffuseColor() == editing.color()) selectedColor = color;
+				if (glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(color) == editing.color()) selectedColor = color;
 			}
 		}
 	}
@@ -85,7 +85,7 @@ public class LayerModal extends Component {
 		colorButtons.clear();
 		int colorContentX = 0;
 		for (DyeColor color : DyeColor.values()) {
-			TexturePreviewButton<DyeColor> colorGui = new TexturePreviewButton<>(color, BookmarkButton.TEXTURE_LEFT, BookmarkButton.WIDTH, BookmarkButton.HEIGHT, BookmarkButton.HEIGHT, ColorUtil.componentsFromRgb(color.getFireworkColor()));
+			TexturePreviewButton<DyeColor> colorGui = new TexturePreviewButton<>(color, BookmarkButton.TEXTURE_LEFT, BookmarkButton.WIDTH, BookmarkButton.HEIGHT, BookmarkButton.HEIGHT, ColorUtil.componentsFromRgb(glam.ardor.roleplayers_atlas.util.DyeColors.firework(color)));
 			colorButtons.put(color, colorGui);
 			colorRadioGroup.addButton(colorGui);
 			colorScrollBox.getViewport().addContent(colorGui).setRelativeX(colorContentX);
@@ -109,7 +109,7 @@ public class LayerModal extends Component {
 		String name = nameField.getValue().trim();
 		if (name.isBlank()) return;
 		String id = editing != null ? editing.id() : "layer_" + Integer.toHexString((name + System.nanoTime()).hashCode());
-		MarkerLayers.put(new MarkerLayers.MapLayer(id, name, selectedColor.getTextureDiffuseColor()));
+		MarkerLayers.put(new MarkerLayers.MapLayer(id, name, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(selectedColor)));
 		closeChild();
 	}
 
@@ -140,22 +140,22 @@ public class LayerModal extends Component {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
 		context.fill(0, 0, this.width, this.height, 0x66000000);
 		drawCentered(context, net.minecraft.network.chat.Component.translatable(editing == null ? "gui.roleplayers_atlas.layerModal.titleNew" : "gui.roleplayers_atlas.layerModal.titleEdit"), this.height / 2 - 58, 0xDDDDDD, true);
 		btnDone.active = !nameField.getValue().isBlank();
-		btnDelete.visible = editing != null;
-		btnDeleteAll.visible = editing != null;
-		nameField.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnDone.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnDelete.visible) btnDelete.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnDeleteAll.visible) btnDeleteAll.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnCancel.extractRenderState(context, mouseX, mouseY, partialTick);
+		btnDelete.setVisible(editing != null);
+		btnDeleteAll.setVisible(editing != null);
+		nameField.extractRenderState(context);
+		btnDone.extractRenderState(context);
+		if (btnDelete.isVisible()) btnDelete.extractRenderState(context);
+		if (btnDeleteAll.isVisible()) btnDeleteAll.extractRenderState(context);
+		btnCancel.extractRenderState(context);
 		context.fillGradient(colorScrollBox.getGuiX() + 1, colorScrollBox.getGuiY() + 1,
 			colorScrollBox.getGuiX() + colorScrollBox.getWidth(),
 			colorScrollBox.getGuiY() + colorScrollBox.getHeight(),
 			0x88101010, 0x99101010);
-		super.extractRenderState(context, mouseX, mouseY, partialTick);
+		super.extractRenderState(context);
 	}
 
 	@Override

@@ -139,7 +139,7 @@ public class MarkerModal extends Component {
 		this.summary = summary;
 		this.manager = manager;
 		this.baseLandmark = baseLandmark;
-		this.selectedColor = Arrays.stream(DyeColor.values()).filter(d -> baseLandmark.contains(LandmarkComponentTypes.COLOR) && d.getTextureDiffuseColor() == baseLandmark.get(LandmarkComponentTypes.COLOR)).findAny().orElse(DyeColor.WHITE);
+		this.selectedColor = Arrays.stream(DyeColor.values()).filter(d -> baseLandmark.contains(LandmarkComponentTypes.COLOR) && glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(d) == baseLandmark.get(LandmarkComponentTypes.COLOR)).findAny().orElse(DyeColor.WHITE);
 		this.selectedTexture = MarkerTextures.getInstance().fromLandmark(baseLandmark);
 		this.zoneTitleEnabled = !Boolean.FALSE.equals(baseLandmark.get(glam.ardor.roleplayers_atlas.AtlasComponents.ZONE_TITLE));
 		Integer storedRadius = baseLandmark.get(glam.ardor.roleplayers_atlas.AtlasComponents.ZONE_RADIUS);
@@ -549,7 +549,8 @@ public class MarkerModal extends Component {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
 			int x = getX(), y = getY(), w = getWidth(), h = getHeight();
 			context.fill(x - 1, y - 1, x + w + 1, y + h + 1, isHovered() || dragging >= 0 ? 0xFFFFFFFF : 0xFFA0A0A0);
 			context.fill(x, y, x + w, y + h, 0xFF000000);
@@ -631,7 +632,7 @@ public class MarkerModal extends Component {
 
 		@Override
 		public void playDownSound(net.minecraft.client.sounds.SoundManager soundManager) {
-			soundManager.play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+			soundManager.play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.25F));
 		}
 
 		@Override
@@ -723,7 +724,7 @@ public class MarkerModal extends Component {
 						Item item = manager.lookupOrThrow(Registries.ITEM).getValue(selectedTexture.item());
 						if (item != null && !item.getDefaultInstance().isEmpty()) copy.set(LandmarkComponentTypes.STACK, item.getDefaultInstance().copy());
 					}
-					copy.set(LandmarkComponentTypes.COLOR, selectedColor.getTextureDiffuseColor());
+					copy.set(LandmarkComponentTypes.COLOR, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(selectedColor));
 					copy.set(LandmarkComponentTypes.NAME, label);
 					// Inscriptions and routes have no zone settings – only color and
 					// opacity. Everything is written explicitly: the copy inherits the
@@ -768,7 +769,7 @@ public class MarkerModal extends Component {
 			}
 			((AtlasScreen) getParent()).updateBookmarkerList();
 			LocalPlayer player = Minecraft.getInstance().player;
-			if (player != null) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1F));
+			if (player != null) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.VILLAGER_WORK_CARTOGRAPHER), 1F, 0.25F));
 			closeChild();
 		}).bounds(this.width / 2 - BUTTON_WIDTH - BUTTON_SPACING / 2, confirmY, BUTTON_WIDTH, 20).build());
 		addRenderableWidget(btnCancel = Button.builder(net.minecraft.network.chat.Component.translatable("gui.cancel"), (button) -> closeChild())
@@ -933,7 +934,7 @@ public class MarkerModal extends Component {
 			for (MarkerTexture texture : MarkerTextures.getInstance().asMap().values()) {
 				if (!texture.keyId().getPath().startsWith("custom/")) continue;
 				if (selectedTexture == MarkerTexture.DEFAULT) selectedTexture = texture;
-				TexturePreviewButton<MarkerTexture> markerGui = new MarkerPreviewButton(texture, ColorUtil.componentsFromRgb(selectedColor.getFireworkColor()));
+				TexturePreviewButton<MarkerTexture> markerGui = new MarkerPreviewButton(texture, ColorUtil.componentsFromRgb(glam.ardor.roleplayers_atlas.util.DyeColors.firework(selectedColor)));
 				textureButtons.put(texture, markerGui);
 				textureRadioGroup.addButton(markerGui);
 				textureScrollBox.getViewport().addContent(markerGui).setRelativeX(contentX);
@@ -957,13 +958,13 @@ public class MarkerModal extends Component {
 			selectedColor = button.getValue();
 			if (textureRadioGroup != null) {
 				for (TexturePreviewButton<MarkerTexture> preview : textureRadioGroup) {
-					preview.reTint(ColorUtil.componentsFromRgb(selectedColor.getFireworkColor()));
+					preview.reTint(ColorUtil.componentsFromRgb(glam.ardor.roleplayers_atlas.util.DyeColors.firework(selectedColor)));
 				}
 			}
 		});
 		int colorContentX = 0;
 		for (DyeColor color : DyeColor.values()) {
-			TexturePreviewButton<DyeColor> colorGui = new TexturePreviewButton<>(color, BookmarkButton.TEXTURE_LEFT, BookmarkButton.WIDTH, BookmarkButton.HEIGHT, BookmarkButton.HEIGHT, ColorUtil.componentsFromRgb(color.getFireworkColor()));
+			TexturePreviewButton<DyeColor> colorGui = new TexturePreviewButton<>(color, BookmarkButton.TEXTURE_LEFT, BookmarkButton.WIDTH, BookmarkButton.HEIGHT, BookmarkButton.HEIGHT, ColorUtil.componentsFromRgb(glam.ardor.roleplayers_atlas.util.DyeColors.firework(color)));
 			colorButtons.put(color, colorGui);
 			colorRadioGroup.addButton(colorGui);
 			colorScrollBox.getViewport().addContent(colorGui).setRelativeX(colorContentX);
@@ -1050,7 +1051,7 @@ public class MarkerModal extends Component {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
 		// Switching plate/lettering adds or drops the curve row, so the dialog is
 		// laid out again – here, outside the click that asked for it.
 		if (relayout) {
@@ -1064,36 +1065,36 @@ public class MarkerModal extends Component {
 		drawCentered(context, isSpawn() ? net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.spawn.name") : net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.marker.label"), titleY, 0xDDDDDD, true);
 		// Inscriptions must not be empty – they are nothing but their text.
 		btnDone.active = !isPenLabel() || !textField.getValue().isBlank();
-		btnCancel.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnDone.extractRenderState(context, mouseX, mouseY, partialTick);
+		btnCancel.extractRenderState(context);
+		btnDone.extractRenderState(context);
 		// Nothing to lengthen on a road that is still being drawn for the first time.
-		btnExtend.visible = isRoute() && !isSpawn() && baseLandmark != null && !baseLandmark.id().getPath().equals("newroute");
-		if (btnExtend.visible) btnExtend.extractRenderState(context, mouseX, mouseY, partialTick);
+		btnExtend.setVisible(isRoute() && !isSpawn() && baseLandmark != null && !baseLandmark.id().getPath().equals("newroute"));
+		if (btnExtend.isVisible()) btnExtend.extractRenderState(context);
 		// Nothing to reshape on a zone that is still being painted for the first time.
-		btnEditArea.visible = isTerritory() && baseLandmark != null && !baseLandmark.id().getPath().equals("newterritory");
-		if (btnEditArea.visible) btnEditArea.extractRenderState(context, mouseX, mouseY, partialTick);
+		btnEditArea.setVisible(isTerritory() && baseLandmark != null && !baseLandmark.id().getPath().equals("newterritory"));
+		if (btnEditArea.isVisible()) btnEditArea.extractRenderState(context);
 		// Everything between the title and the confirm row scrolls when the screen
 		// is too short to hold it; it is clipped so it never covers either of them.
 		if (maxScroll > 0) context.enableScissor(0, scrollTop, this.width, scrollBottom);
 		if (!isSpawn()) {
-			textField.extractRenderState(context, mouseX, mouseY, partialTick);
+			textField.extractRenderState(context);
 			renderNoteBox(context);
 		}
-		if (btnZoneTitle != null) btnZoneTitle.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnHideLabel != null) btnHideLabel.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (radiusSlider != null) radiusSlider.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnDistance != null) btnDistance.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnDate != null) btnDate.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnLayer != null) btnLayer.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (rotationSlider != null) rotationSlider.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnShadow != null) btnShadow.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnLettering != null) btnLettering.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (btnFixedSize != null) btnFixedSize.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (sizeSlider != null) sizeSlider.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (zoomMinSlider != null) zoomMinSlider.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (zoomMaxSlider != null) zoomMaxSlider.extractRenderState(context, mouseX, mouseY, partialTick);
-		if (curveEditor != null) curveEditor.extractRenderState(context, mouseX, mouseY, partialTick);
-		opacitySlider.extractRenderState(context, mouseX, mouseY, partialTick);
+		if (btnZoneTitle != null) btnZoneTitle.extractRenderState(context);
+		if (btnHideLabel != null) btnHideLabel.extractRenderState(context);
+		if (radiusSlider != null) radiusSlider.extractRenderState(context);
+		if (btnDistance != null) btnDistance.extractRenderState(context);
+		if (btnDate != null) btnDate.extractRenderState(context);
+		if (btnLayer != null) btnLayer.extractRenderState(context);
+		if (rotationSlider != null) rotationSlider.extractRenderState(context);
+		if (btnShadow != null) btnShadow.extractRenderState(context);
+		if (btnLettering != null) btnLettering.extractRenderState(context);
+		if (btnFixedSize != null) btnFixedSize.extractRenderState(context);
+		if (sizeSlider != null) sizeSlider.extractRenderState(context);
+		if (zoomMinSlider != null) zoomMinSlider.extractRenderState(context);
+		if (zoomMaxSlider != null) zoomMaxSlider.extractRenderState(context);
+		if (curveEditor != null) curveEditor.extractRenderState(context);
+		opacitySlider.extractRenderState(context);
 		// Darker background for marker type selector
 		if (textureScrollBox != null) {
 			context.fillGradient(textureScrollBox.getGuiX() + 1, textureScrollBox.getGuiY() + 1,
@@ -1105,7 +1106,7 @@ public class MarkerModal extends Component {
 			colorScrollBox.getGuiX() + colorScrollBox.getWidth(),
 			colorScrollBox.getGuiY() + colorScrollBox.getHeight(),
 			0x88101010, 0x99101010);
-		super.extractRenderState(context, mouseX, mouseY, partialTick);
+		super.extractRenderState(context);
 		if (maxScroll > 0) {
 			context.disableScissor();
 			// A plain bar on the right edge of the scrolling middle, so it is

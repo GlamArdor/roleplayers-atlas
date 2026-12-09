@@ -112,19 +112,19 @@ public class ScreenshotModal extends Component {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
 		context.fill(0, 0, this.width, this.height, 0x66000000);
 		drawCentered(context, net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.screenshot"), this.height / 2 - 56, 0xDDDDDD, true);
-		btnMarkers.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnZones.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnRoutes.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnLabels.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnAuthor.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnTime.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnFrame.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnView.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnFull.extractRenderState(context, mouseX, mouseY, partialTick);
-		btnCancel.extractRenderState(context, mouseX, mouseY, partialTick);
-		super.extractRenderState(context, mouseX, mouseY, partialTick);
+		btnMarkers.extractRenderState(context);
+		btnZones.extractRenderState(context);
+		btnRoutes.extractRenderState(context);
+		btnLabels.extractRenderState(context);
+		btnAuthor.extractRenderState(context);
+		btnTime.extractRenderState(context);
+		btnFrame.extractRenderState(context);
+		btnView.extractRenderState(context);
+		btnFull.extractRenderState(context);
+		btnCancel.extractRenderState(context);
+		super.extractRenderState(context);
 	}
 }

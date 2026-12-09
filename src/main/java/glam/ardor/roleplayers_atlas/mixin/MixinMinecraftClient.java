@@ -17,7 +17,7 @@ public class MixinMinecraftClient {
 	private void roleplayers_atlas$closeFieldModeOnEscape(boolean pauseOnly, CallbackInfo ci) {
 		if (!pauseOnly && AtlasHoldMode.isActive() && !AtlasHoldMode.isClosing()) {
 			AtlasHoldMode.beginClose();
-			((Minecraft) (Object) this).getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 0.8F));
+			((Minecraft) (Object) this).getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 0.8F, 0.25F));
 			ci.cancel();
 		}
 	}

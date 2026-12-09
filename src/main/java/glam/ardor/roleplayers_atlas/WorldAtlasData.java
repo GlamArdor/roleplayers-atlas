@@ -480,7 +480,7 @@ public class WorldAtlasData {
 				? Component.translatable(key, verb, timeText).withStyle(ChatFormatting.GRAY)
 				: verb.copy().withStyle(ChatFormatting.GRAY);
 			addLandmarkMarker(copyLandmarkWith(grave, grave.id(), m -> {
-				m.set(LandmarkComponentTypes.COLOR, DyeColor.GRAY.getTextureDiffuseColor());
+				m.set(LandmarkComponentTypes.COLOR, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.GRAY));
 				m.set(LandmarkComponentTypes.NAME, text);
 			}), MarkerTextures.getInstance().fromLandmark(grave, style == AtlasConfig.GraveStyle.ITEMS ? "items" : null));
 		} else {

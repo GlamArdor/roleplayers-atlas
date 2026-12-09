@@ -1,11 +1,11 @@
 package glam.ardor.roleplayers_atlas.util;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Matrix3x2f;
 import org.joml.Vector2f;
 
@@ -44,8 +44,8 @@ public record AtlasQuadRenderState(Matrix3x2f pose, float[] xs, float[] ys, int 
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
-		return RenderPipelines.GUI;
+	public GuiPipeline pipeline() {
+		return GuiPipeline.DEFAULT;
 	}
 
 	@Override

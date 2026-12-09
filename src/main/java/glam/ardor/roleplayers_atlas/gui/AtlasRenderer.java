@@ -183,7 +183,7 @@ public interface AtlasRenderer {
 
 	default float markerOpacity(Landmark landmark) {
 		Integer opacity = landmark.get(glam.ardor.roleplayers_atlas.AtlasComponents.OPACITY);
-		float alpha = opacity == null ? 1.0F : Mth.clamp(opacity, 0, 100) / 100.0F;
+		float alpha = opacity == null ? 1.0F : Math.min(Math.max(opacity, 0), 100) / 100.0F;
 		// Marks copied from someone else's scroll are drawn faint until their
 		// owner has actually stood there: known by hearsay, not by having gone.
 		if (glam.ardor.roleplayers_atlas.AtlasTime.isUnverified(landmark)) alpha *= 0.5F;
@@ -269,8 +269,8 @@ public interface AtlasRenderer {
 		double markerY = worldZToScreenY(pos.getZ()) - bookY();
 
 		if (pinned) {
-			markerX = Mth.clamp(markerX, MAP_BORDER_WIDTH, mapWidth() + MAP_BORDER_WIDTH);
-			markerY = Mth.clamp(markerY, MAP_BORDER_HEIGHT, mapHeight() + MAP_BORDER_HEIGHT);
+			markerX = Math.min(Math.max(markerX, MAP_BORDER_WIDTH), mapWidth() + MAP_BORDER_WIDTH);
+			markerY = Math.min(Math.max(markerY, MAP_BORDER_HEIGHT), mapHeight() + MAP_BORDER_HEIGHT);
 		}
 
 		// Tracked markers glow along their outline: four flat-color silhouette
@@ -443,10 +443,10 @@ public interface AtlasRenderer {
 		double rawWidth = Lettering.rawLength(glyphs, 0);
 		if (rawWidth == 0) return;
 		double target = span * 0.72;
-		double scale = Mth.clamp(target / (rawWidth + 2.0 * (count - 1)), 0.85, 2.6);
-		double spacing = count > 1 ? Mth.clamp((target - rawWidth * scale) / (count - 1), 0, 8 * scale) : 0;
+		double scale = Math.min(Math.max(target / (rawWidth + 2.0 * (count - 1)), 0.85), 2.6);
+		double spacing = count > 1 ? Math.min(Math.max((target - rawWidth * scale) / (count - 1), 0), 8 * scale) : 0;
 		double total = rawWidth * scale + spacing * (count - 1);
-		double sagitta = Mth.clamp(span * 0.07, 2, 14);
+		double sagitta = Math.min(Math.max(span * 0.07, 2), 14);
 		// The size setting scales the fitted name; the curve, when the player has
 		// bent it by hand, replaces the automatic arch.
 		double sizeMul = landmark.getOrDefault(glam.ardor.roleplayers_atlas.AtlasComponents.LABEL_SIZE, 100) / 100.0;
@@ -543,9 +543,9 @@ public interface AtlasRenderer {
 	default void renderRoutePath(AtlasPainter painter, java.util.List<BlockPos> points, float z, int light, float alpha, int rgb, boolean straight) {
 		if (points == null || points.size() < 2 || alpha <= 0.03F) return;
 		java.util.List<double[]> samples = sampleRoute(points, straight);
-		double dash = Mth.clamp(6 * getPixelsPerBlock(), 3, 18);
+		double dash = Math.min(Math.max(6 * getPixelsPerBlock(), 3), 18);
 		double gap = dash * 0.7;
-		int th = (int) Mth.clamp(Math.round(2 * getPixelsPerBlock()), 1, 4);
+		int th = (int) Math.min(Math.max(Math.round(2 * getPixelsPerBlock()), 1), 4);
 		int y1 = -(th + 1) / 2;
 		float[] colorF = ColorUtil.componentsFromRgb(rgb);
 		double phase = 0;
@@ -670,8 +670,8 @@ public interface AtlasRenderer {
 		// has no seams at all no matter how sharply the route turns.
 		double plateNear = reversed ? 1 : -12;
 		double plateFar = reversed ? 12 : -1;
-		double start = Mth.clamp((total - textWidth) / 2 - 2, 0, total);
-		double end = Mth.clamp(start + textWidth + 4, 0, total);
+		double start = Math.min(Math.max((total - textWidth) / 2 - 2, 0), total);
+		double end = Math.min(Math.max(start + textWidth + 4, 0), total);
 		java.util.List<double[]> ribbon = new java.util.ArrayList<>();
 		int rseg = 1;
 		for (int i = 0; i < samples.size() + 1; i++) {
@@ -779,8 +779,8 @@ public interface AtlasRenderer {
 		if (client.player == null || !dim().equals(client.player.level().dimension())) return;
 		double px = client.player.getX();
 		double pz = client.player.getZ();
-		double originX = Mth.clamp(worldXToScreenX(px) - bookX(), MAP_BORDER_WIDTH + 10, mapWidth() + MAP_BORDER_WIDTH - 10);
-		double originY = Mth.clamp(worldZToScreenY(pz) - bookY(), MAP_BORDER_HEIGHT + 10, mapHeight() + MAP_BORDER_HEIGHT - 10);
+		double originX = Math.min(Math.max(worldXToScreenX(px) - bookX(), MAP_BORDER_WIDTH + 10), mapWidth() + MAP_BORDER_WIDTH - 10);
+		double originY = Math.min(Math.max(worldZToScreenY(pz) - bookY(), MAP_BORDER_HEIGHT + 10), mapHeight() + MAP_BORDER_HEIGHT - 10);
 		net.minecraft.client.gui.Font textRenderer = Minecraft.getInstance().font;
 		// Placed arrow positions, so arrows sharing a bearing stack along the
 		// line towards the player instead of overlapping.
@@ -862,8 +862,8 @@ public interface AtlasRenderer {
 					{baseX - perpX * ring * separation, baseY - perpY * ring * separation},
 				};
 				for (double[] candidate : candidates) {
-					double cx = Mth.clamp(candidate[0], MAP_BORDER_WIDTH + margin, mapWidth() + MAP_BORDER_WIDTH - margin);
-					double cy = Mth.clamp(candidate[1], MAP_BORDER_HEIGHT + margin, mapHeight() + MAP_BORDER_HEIGHT - margin);
+					double cx = Math.min(Math.max(candidate[0], MAP_BORDER_WIDTH + margin), mapWidth() + MAP_BORDER_WIDTH - margin);
+					double cy = Math.min(Math.max(candidate[1], MAP_BORDER_HEIGHT + margin), mapHeight() + MAP_BORDER_HEIGHT - margin);
 					boolean conflict = false;
 					for (double[] other : placed) {
 						if (Math.hypot(cx - other[0], cy - other[1]) < separation) {
@@ -887,7 +887,7 @@ public interface AtlasRenderer {
 
 			Component distText = Component.translatable("gui.roleplayers_atlas.distance", (int) dist);
 			double half = textRenderer.width(distText) / 2.0;
-			double textX = Mth.clamp(ax, MAP_BORDER_WIDTH + half + 2, mapWidth() + MAP_BORDER_WIDTH - half - 2);
+			double textX = Math.min(Math.max(ax, MAP_BORDER_WIDTH + half + 2), mapWidth() + MAP_BORDER_WIDTH - half - 2);
 			double textY = ay + 8 * scale + 2;
 			if (textY + 9 > MAP_BORDER_HEIGHT + mapHeight()) textY = ay - 8 * scale - 10;
 			painter.drawText(distText, (float) (textX - half), (float) textY, ((int) (alpha * 255) << 24) | 0xF8ECD0, light);
@@ -912,8 +912,8 @@ public interface AtlasRenderer {
 		double playerOffsetX = worldXToScreenX(dimX) - bookX();
 		double playerOffsetY = worldZToScreenY(dimZ) - bookY();
 
-		playerOffsetX = Mth.clamp(playerOffsetX, MAP_BORDER_WIDTH, mapWidth() + MAP_BORDER_WIDTH);
-		playerOffsetY = Mth.clamp(playerOffsetY, MAP_BORDER_HEIGHT, mapHeight() + MAP_BORDER_HEIGHT);
+		playerOffsetX = Math.min(Math.max(playerOffsetX, MAP_BORDER_WIDTH), mapWidth() + MAP_BORDER_WIDTH);
+		playerOffsetY = Math.min(Math.max(playerOffsetY, MAP_BORDER_HEIGHT), mapHeight() + MAP_BORDER_HEIGHT);
 
 		// Draw the icon:
 		float tint = (player.online() ? 1 : 0.5f) * (hovering ? 0.9f : 1);

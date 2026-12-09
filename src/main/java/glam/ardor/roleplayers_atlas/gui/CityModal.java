@@ -202,7 +202,7 @@ public class CityModal extends Component {
 	}
 
 	private void afterTearOut() {
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
 		if (sheetCount() > 0) rebuildSheets();
 		else closeSheets();
 	}
@@ -267,7 +267,9 @@ public class CityModal extends Component {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			int x = getGuiX();
 			int y = getGuiY();
 			int top = listTop();
@@ -301,7 +303,9 @@ public class CityModal extends Component {
 		abstract void drawContent(GuiGraphicsExtractor context, int x, int y);
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			int x = getGuiX();
 			int y = getGuiY();
 			int top = listTop();
@@ -372,7 +376,9 @@ public class CityModal extends Component {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
 		context.fill(0, 0, this.width, this.height, 0x66000000);
 		drawCentered(context, switch (view) {
 			case OWN -> net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.city.ownTitle");
@@ -382,30 +388,30 @@ public class CityModal extends Component {
 
 		boolean picking = view == View.PICK;
 		searchField.setVisible(picking);
-		btnCancel.visible = picking;
-		btnOwn.visible = picking;
+		btnCancel.setVisible(picking);
+		btnOwn.setVisible(picking);
 		btnOwn.active = dim != null && CityPaint.ownCount(dim) > 0;
 		btnOwn.setMessage(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.city.own", dim == null ? 0 : CityPaint.ownCount(dim)));
-		btnShared.visible = picking;
+		btnShared.setVisible(picking);
 		btnShared.active = CityPaint.hasImported();
 		btnShared.setMessage(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.city.shared", CityPaint.importedAuthors().size()));
-		btnSheetBack.visible = !picking;
-		btnSheetDropAll.visible = !picking;
+		btnSheetBack.setVisible(!picking);
+		btnSheetDropAll.setVisible(!picking);
 
 		context.fillGradient(listLeft(), listTop(), listLeft() + LIST_W, listTop() + LIST_H, 0x66101010, 0x77101010);
 		if (picking) {
-			searchField.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnCancel.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnOwn.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnShared.extractRenderState(context, mouseX, mouseY, partialTick);
+			searchField.extractRenderState(context);
+			btnCancel.extractRenderState(context);
+			btnOwn.extractRenderState(context);
+			btnShared.extractRenderState(context);
 			if (pieces.isEmpty()) {
 				drawCentered(context, net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.city.none"), listTop() + LIST_H / 2 - 4, 0xAAAAAA, true);
 			}
 		} else {
-			btnSheetBack.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnSheetDropAll.extractRenderState(context, mouseX, mouseY, partialTick);
+			btnSheetBack.extractRenderState(context);
+			btnSheetDropAll.extractRenderState(context);
 		}
-		super.extractRenderState(context, mouseX, mouseY, partialTick);
+		super.extractRenderState(context);
 
 		if (picking) {
 			for (Component child : pickBox.getViewport().getChildren()) {

@@ -4,6 +4,7 @@
 	"package": "glam.ardor.roleplayers_atlas.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"AccessCommandBox",
 		"MixinDrawContext",
 		"MixinGameRenderer",
 		"MixinHeldItemRenderer",

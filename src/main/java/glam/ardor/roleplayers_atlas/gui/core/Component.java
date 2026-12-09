@@ -321,11 +321,11 @@ public class Component extends Screen {
 	 * Drawable children are not rendered.
 	 */
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
 		// Do not call super() as it would render the background
 		for (Component child : children) {
 			if (!child.isClipped) {
-				child.extractRenderState(context, mouseX, mouseY, partialTick);
+				child.extractRenderState(context);
 			}
 		}
 	}
@@ -443,10 +443,10 @@ public class Component extends Screen {
 	}
 
 	public double getMouseX() {
-		return Minecraft.getInstance().mouseHandler.xpos() * width / Minecraft.getInstance().getWindow().getScreenWidth();
+		return Minecraft.getInstance().mouseHandler.getScaledXPos(Minecraft.getInstance().getWindow()) * width / Minecraft.getInstance().getWindow().getGuiScaledWidth();
 	}
 
 	public double getMouseY() {
-		return Minecraft.getInstance().mouseHandler.ypos() * height / Minecraft.getInstance().getWindow().getScreenHeight();
+		return Minecraft.getInstance().mouseHandler.getScaledYPos(Minecraft.getInstance().getWindow()) * height / Minecraft.getInstance().getWindow().getGuiScaledHeight();
 	}
 }

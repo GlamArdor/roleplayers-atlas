@@ -1,9 +1,9 @@
 package glam.ardor.roleplayers_atlas;
 
+import net.minecraft.client.gui.GuiPipeline;
 import glam.ardor.roleplayers_atlas.util.AtlasPainter;
 import glam.ardor.roleplayers_atlas.util.DrawBatcher;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -51,20 +51,20 @@ public record MarkerTexture(Identifier id, Identifier accentId, Identifier item,
 	}
 
 	public Vector2d getCenter(int tileChunks) {
-		int mipLevel = Mth.clamp(Mth.ceillog2(tileChunks), 0, mipLevels);
+		int mipLevel = Math.min(Math.max(Mth.ceillog2(tileChunks), 0), mipLevels);
 		return new Vector2d(((double) offsetX + (double) textureWidth / 2.0) / (double) (1 << mipLevel), ((double) offsetY + (double) textureHeight / 2.0) / (double) (1 << mipLevel));
 	}
 
 	public double getSquaredSize(int tileChunks) {
-		int mipLevel = Mth.clamp(Mth.ceillog2(tileChunks), 0, mipLevels);
+		int mipLevel = Math.min(Math.max(Mth.ceillog2(tileChunks), 0), mipLevels);
 		return textureWidth * textureHeight / (double) (1 << mipLevel);
 	}
 
 	public void drawIcon(GuiGraphicsExtractor context, int x, int y, float[] accent) {
-		context.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight, fullTextureWidth(), textureHeight);
+		context.blit(GuiPipeline.TEXTURED, id, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight, fullTextureWidth(), textureHeight);
 		if (accentId != null && accent != null) {
 			int accentArgb = ARGB.color(255, (int) (accent[0] * 255), (int) (accent[1] * 255), (int) (accent[2] * 255));
-			context.blit(RenderPipelines.GUI_TEXTURED, accentId, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight, fullTextureWidth(), textureHeight, accentArgb);
+			context.blit(GuiPipeline.TEXTURED, accentId, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight, fullTextureWidth(), textureHeight, accentArgb);
 		}
 	}
 
@@ -75,7 +75,7 @@ public record MarkerTexture(Identifier id, Identifier accentId, Identifier item,
 		painter.translate(markerX, markerY);
 		painter.scale(markerScale);
 		if (tileChunks > 1 && mipLevels > 0) {
-			int mipLevel = Mth.clamp(Mth.ceillog2(tileChunks), 0, mipLevels);
+			int mipLevel = Math.min(Math.max(Mth.ceillog2(tileChunks), 0), mipLevels);
 			DrawBatcher.drawSingle(painter, silhouette, fullTextureWidth(), textureHeight, light, offsetX / (1 << mipLevel), offsetY / (1 << mipLevel), z, textureWidth / (1 << mipLevel), textureHeight / (1 << mipLevel), getU(mipLevel), 0, textureWidth / (1 << mipLevel), textureHeight / (1 << mipLevel), argb, false);
 		} else {
 			DrawBatcher.drawSingle(painter, silhouette, fullTextureWidth(), textureHeight, light, offsetX, offsetY, z, textureWidth, textureHeight, 0, 0, textureWidth, textureHeight, argb, false);
@@ -91,7 +91,7 @@ public record MarkerTexture(Identifier id, Identifier accentId, Identifier item,
 		int mainArgb = ARGB.color((int) (alpha * 255), (int) (tint * 255), (int) (tint * 255), (int) (tint * 255));
 		int accentArgb = accent != null ? ARGB.color((int) (alpha * 255), (int) (tint * accent[0] * 255), (int) (tint * accent[1] * 255), (int) (tint * accent[2] * 255)) : 0;
 		if (tileChunks > 1 && mipLevels > 0) {
-			int mipLevel = Mth.clamp(Mth.ceillog2(tileChunks), 0, mipLevels);
+			int mipLevel = Math.min(Math.max(Mth.ceillog2(tileChunks), 0), mipLevels);
 			DrawBatcher.drawSingle(painter, id, fullTextureWidth(), textureHeight, light, offsetX / (1 << mipLevel), offsetY / (1 << mipLevel), z, textureWidth / (1 << mipLevel), textureHeight / (1 << mipLevel), getU(mipLevel), 0, textureWidth / (1 << mipLevel), textureHeight / (1 << mipLevel), mainArgb, false);
 			if (accentId != null && accent != null) {
 				DrawBatcher.drawSingle(painter, accentId, fullTextureWidth(), textureHeight, light, offsetX / (1 << mipLevel), offsetY / (1 << mipLevel), z, textureWidth / (1 << mipLevel), textureHeight / (1 << mipLevel), getU(mipLevel), 0, textureWidth / (1 << mipLevel), textureHeight / (1 << mipLevel), accentArgb, false);

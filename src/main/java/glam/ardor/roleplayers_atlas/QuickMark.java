@@ -56,7 +56,7 @@ public final class QuickMark {
 
 		Landmark mark = Landmark.create(SurveyorClient.getClientUuid(), id, b -> b.add(LandmarkComponentTypes.POS, at));
 		Landmark written = WorldAtlasData.copyLandmarkWith(mark, id, copy -> {
-			copy.set(LandmarkComponentTypes.COLOR, colour.getTextureDiffuseColor());
+			copy.set(LandmarkComponentTypes.COLOR, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(colour));
 			copy.set(LandmarkComponentTypes.NAME, name);
 			// The coordinates go in the note rather than the name: a dozen marks
 			// all called by their numbers is a list nobody can read, but the
@@ -72,7 +72,7 @@ public final class QuickMark {
 		});
 		WorldAtlasData.swapLandmark(client.level.dimension(), null, written, Component.translatable("gui.roleplayers_atlas.undo.markerAdded", name));
 
-		client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 1.2F));
+		client.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.VILLAGER_WORK_CARTOGRAPHER), 1.2F, 0.25F));
 		player.sendOverlayMessage(Component.translatable("gui.roleplayers_atlas.quickMark.placed", at.getX(), at.getZ()));
 	}
 

@@ -147,8 +147,8 @@ public class AtlasConfigScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(context, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		super.extractRenderState(context);
 		context.centeredText(this.font, this.title, this.width / 2, 18, 0xFFFFFFFF);
 	}
 
@@ -219,7 +219,7 @@ public class AtlasConfigScreen extends Screen {
 		private final IntFunction<Component> display;
 
 		OptionSlider(String key, int current, int min, int max, Consumer<Integer> setter, IntFunction<Component> display) {
-			super(0, 0, ROW_WIDTH, 20, Component.empty(), Mth.clamp((current - min) / (double) (max - min), 0.0, 1.0));
+			super(0, 0, ROW_WIDTH, 20, Component.empty(), Math.min(Math.max((current - min) / (double) (max - min), 0.0), 1.0));
 			this.key = key;
 			this.min = min;
 			this.max = max;
@@ -230,7 +230,7 @@ public class AtlasConfigScreen extends Screen {
 		}
 
 		private int currentValue() {
-			return Mth.clamp((int) Math.round(min + (max - min) * this.value), min, max);
+			return Math.min(Math.max((int) Math.round(min + (max - min) * this.value), min), max);
 		}
 
 		@Override
@@ -273,11 +273,11 @@ public class AtlasConfigScreen extends Screen {
 			}
 
 			@Override
-			public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+			public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
 				widget.setX(getContentX());
 				widget.setY(getContentY());
 				widget.setWidth(getContentWidth());
-				widget.extractRenderState(context, mouseX, mouseY, tickDelta);
+				widget.extractRenderState(context);
 			}
 
 			@Override
@@ -299,7 +299,7 @@ public class AtlasConfigScreen extends Screen {
 			}
 
 			@Override
-			public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+			public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
 				Minecraft client = Minecraft.getInstance();
 				context.centeredText(client.font, text,
 					getContentXMiddle(), getContentY() + 8, 0xFFE0C070);

@@ -1,5 +1,6 @@
 package glam.ardor.roleplayers_atlas.gui;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.platform.InputConstants;
 import glam.ardor.roleplayers_atlas.BiomeOverrides;
 import glam.ardor.roleplayers_atlas.TileTexture;
@@ -21,7 +22,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -328,7 +328,7 @@ public class BiomeModal extends Component {
 
 	/** Rebuilt after something was torn out, dropping back to the list once it is bare. */
 	private void afterTearOut() {
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
 		if (sheetCount() > 0) rebuildSheets();
 		else closeSheets();
 	}
@@ -398,7 +398,9 @@ public class BiomeModal extends Component {
 		abstract void drawContent(GuiGraphicsExtractor context, int x, int y);
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			int x = getGuiX();
 			int y = getGuiY();
 			int top = listTop();
@@ -443,7 +445,7 @@ public class BiomeModal extends Component {
 		int half = size / 2;
 		context.fill(x, y, x + size, y + size, PAPER);
 		for (int[] part : FULL_TILE) {
-			context.blit(RenderPipelines.GUI_TEXTURED, texture.id(), x + part[0] * half, y + part[1] * half, part[2] * 8, part[3] * 8, half, half, 8, 8, 32, 48);
+			context.blit(GuiPipeline.TEXTURED, texture.id(), x + part[0] * half, y + part[1] * half, part[2] * 8, part[3] * 8, half, half, 8, 8, 32, 48);
 		}
 		context.outline(x, y, size, size, PAPER_EDGE);
 	}
@@ -478,7 +480,9 @@ public class BiomeModal extends Component {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			int x = getGuiX();
 			int y = getGuiY();
 			int top = listTop();
@@ -534,7 +538,7 @@ public class BiomeModal extends Component {
 			// The reset word on the bottom right takes the click back to the guess.
 			if (BiomeOverrides.all().containsKey(entry.biome) && mouseX >= getGuiX() + getWidth() - 46 && mouseY >= getGuiY() + ROW_H / 2) {
 				BiomeOverrides.set(entry.biome, null);
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
 				rebuildList();
 				return true;
 			}
@@ -555,7 +559,9 @@ public class BiomeModal extends Component {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			int mouseX = context.mouseX();
+			int mouseY = context.mouseY();
 			int x = getGuiX();
 			int y = getGuiY();
 			int top = listTop();
@@ -582,7 +588,9 @@ public class BiomeModal extends Component {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
 		context.fill(0, 0, this.width, this.height, 0x66000000);
 		drawCentered(context, switch (view) {
 			case SHARED -> net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.biomes.sharedTitle");
@@ -596,46 +604,46 @@ public class BiomeModal extends Component {
 		boolean listing = view == View.LIST;
 		boolean sheets = view == View.OWN || view == View.SHARED;
 		searchField.setVisible(listing);
-		btnGuessedOnly.visible = listing;
-		btnResetAll.visible = listing;
-		btnDone.visible = listing;
-		btnPickCancel.visible = view == View.PICK;
-		btnPickClear.visible = view == View.PICK && patchCells != null;
-		btnPickApply.visible = view == View.PICK;
+		btnGuessedOnly.setVisible(listing);
+		btnResetAll.setVisible(listing);
+		btnDone.setVisible(listing);
+		btnPickCancel.setVisible(view == View.PICK);
+		btnPickClear.setVisible(view == View.PICK && patchCells != null);
+		btnPickApply.setVisible(view == View.PICK);
 		btnPickApply.active = chosenLook != null;
-		btnSheetBack.visible = sheets;
-		btnSheetDropAll.visible = sheets;
+		btnSheetBack.setVisible(sheets);
+		btnSheetDropAll.setVisible(sheets);
 		// Both ledgers are always on show, greyed when there is nothing in them:
 		// a button that only exists once something has happened is a feature
 		// nobody knows to expect.
 		int painted = dimension() == null ? 0 : BiomeOverrides.ownPatches(dimension()).size();
-		btnOwn.visible = listing;
+		btnOwn.setVisible(listing);
 		btnOwn.active = painted > 0;
 		btnOwn.setMessage(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.biomes.own", painted));
-		btnShared.visible = listing;
+		btnShared.setVisible(listing);
 		btnShared.active = BiomeOverrides.hasImported();
 		btnShared.setMessage(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.biomes.shared", BiomeOverrides.importedAuthors().size()));
 
 		context.fillGradient(listLeft(), listTop(), listLeft() + LIST_W, listTop() + LIST_H, 0x66101010, 0x77101010);
 		if (sheets) {
-			btnSheetBack.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnSheetDropAll.extractRenderState(context, mouseX, mouseY, partialTick);
+			btnSheetBack.extractRenderState(context);
+			btnSheetDropAll.extractRenderState(context);
 		} else if (listing) {
-			searchField.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnGuessedOnly.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnResetAll.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnDone.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnOwn.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnShared.extractRenderState(context, mouseX, mouseY, partialTick);
+			searchField.extractRenderState(context);
+			btnGuessedOnly.extractRenderState(context);
+			btnResetAll.extractRenderState(context);
+			btnDone.extractRenderState(context);
+			btnOwn.extractRenderState(context);
+			btnShared.extractRenderState(context);
 			if (entries.isEmpty()) {
 				drawCentered(context, net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.biomes.none"), listTop() + LIST_H / 2 - 4, 0xAAAAAA, true);
 			}
 		} else {
-			btnPickCancel.extractRenderState(context, mouseX, mouseY, partialTick);
-			if (patchCells != null) btnPickClear.extractRenderState(context, mouseX, mouseY, partialTick);
-			btnPickApply.extractRenderState(context, mouseX, mouseY, partialTick);
+			btnPickCancel.extractRenderState(context);
+			if (patchCells != null) btnPickClear.extractRenderState(context);
+			btnPickApply.extractRenderState(context);
 		}
-		super.extractRenderState(context, mouseX, mouseY, partialTick);
+		super.extractRenderState(context);
 
 		// The name of the look under the cursor, once everything else is down.
 		if (view == View.PICK) {
