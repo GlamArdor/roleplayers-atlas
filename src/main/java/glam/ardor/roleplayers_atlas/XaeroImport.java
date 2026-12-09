@@ -233,7 +233,7 @@ public final class XaeroImport {
 			Landmark mark = Landmark.create(SurveyorClient.getClientUuid(), id, b -> b.add(LandmarkComponentTypes.POS, at));
 			String note = waypoint.x() + ", " + waypoint.y() + ", " + waypoint.z();
 			Landmark done = WorldAtlasData.copyLandmarkWith(mark, id, copy -> {
-				copy.set(LandmarkComponentTypes.COLOR, colour.getTextureDiffuseColor());
+				copy.set(LandmarkComponentTypes.COLOR, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(colour));
 				copy.set(LandmarkComponentTypes.NAME, name);
 				copy.set(AtlasComponents.NOTE, note);
 				// Brought in by the handful: a walk past a dozen of them should not
@@ -254,7 +254,7 @@ public final class XaeroImport {
 		if (DEFAULT_SET.equals(set)) return MarkerLayers.DEFAULT_ID;
 		String id = "xaero/" + set.toLowerCase(Locale.ROOT).replace(' ', '_');
 		if (MarkerLayers.get(id) == null) {
-			MarkerLayers.put(new MarkerLayers.MapLayer(id, set, colour.getFireworkColor()));
+			MarkerLayers.put(new MarkerLayers.MapLayer(id, set, glam.ardor.roleplayers_atlas.util.DyeColors.firework(colour)));
 		}
 		return id;
 	}
@@ -284,7 +284,7 @@ public final class XaeroImport {
 		DyeColor nearest = DyeColor.WHITE;
 		int best = Integer.MAX_VALUE;
 		for (DyeColor dye : DyeColor.values()) {
-			int colour = dye.getFireworkColor();
+			int colour = glam.ardor.roleplayers_atlas.util.DyeColors.firework(dye);
 			int dr = ((rgb >> 16) & 0xFF) - ((colour >> 16) & 0xFF);
 			int dg = ((rgb >> 8) & 0xFF) - ((colour >> 8) & 0xFF);
 			int db = (rgb & 0xFF) - (colour & 0xFF);

@@ -5,7 +5,8 @@ import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 
@@ -41,7 +42,13 @@ public final class SilhouetteTextures {
 					image.setPixel(x, y, image.getPixel(x, y) | 0x00FFFFFF);
 				}
 			}
-			Minecraft.getInstance().getTextureManager().register(silhouetteId, new DynamicTexture(silhouetteId::toString, image));
+			// 26.4: an uploaded picture is registered as an external texture; the manager keeps it for the
+			// rest of the session exactly as it kept the DynamicTexture before.
+			TextureResources resources;
+			try (image) {
+				resources = TextureResources.from2dImage(silhouetteId::toString, image);
+			}
+			Minecraft.getInstance().getTextureManager().registerProvider(silhouetteId, new ExternalTextureProvider(resources));
 			return silhouetteId;
 		} catch (Exception e) {
 			return textureId;

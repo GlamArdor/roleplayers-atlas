@@ -175,7 +175,7 @@ public record HandheldAtlasRenderer(int bookX, int bookY, int bookWidth, int boo
 				double markerX = worldXToScreenX(pos.getX()) - bookX;
 				if (markerX < clipMinX || markerX >= clipMaxX) return;
 			}
-			renderMarker(painter, landmark, texture, -0.3F, light, (x, y) -> (float) Mth.clamp(MathUtil.innerDistanceToEdge(mapArea, new Vector2d(x, y)) / 32.0, 0, 1), false, false, 1);
+			renderMarker(painter, landmark, texture, -0.3F, light, (x, y) -> (float) Math.min(Math.max(MathUtil.innerDistanceToEdge(mapArea, new Vector2d(x, y)) / 32.0, 0), 1), false, false, 1);
 			if (fullPass) {
 				renderMarkerLabel(painter, landmark, AtlasHoldMode.labelAlpha(), light, 1);
 				if (pos == null && landmark.contains(LandmarkComponentTypes.CHUNKS)) {
@@ -191,7 +191,7 @@ public record HandheldAtlasRenderer(int bookX, int bookY, int bookWidth, int boo
 			BlockPos pos = spawnMark.get(LandmarkComponentTypes.POS);
 			double markerX = pos == null ? Double.NaN : worldXToScreenX(pos.getX()) - bookX;
 			if (pos != null && markerX >= clipMinX && markerX < clipMaxX) {
-				renderMarker(painter, spawnMark, spawnTexture, -0.3F, light, (x, y) -> (float) Mth.clamp(MathUtil.innerDistanceToEdge(mapArea, new Vector2d(x, y)) / 32.0, 0, 1), false, false, 1);
+				renderMarker(painter, spawnMark, spawnTexture, -0.3F, light, (x, y) -> (float) Math.min(Math.max(MathUtil.innerDistanceToEdge(mapArea, new Vector2d(x, y)) / 32.0, 0), 1), false, false, 1);
 				if (fullPass) renderMarkerLabel(painter, spawnMark, AtlasHoldMode.labelAlpha(), light, 1);
 			}
 		}

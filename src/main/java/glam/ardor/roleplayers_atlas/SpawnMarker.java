@@ -195,7 +195,7 @@ public final class SpawnMarker {
 	public static Landmark get(ResourceKey<Level> dim) {
 		BlockPos at = pos(dim);
 		if (at == null) return null;
-		int color = colorOf().getTextureDiffuseColor();
+		int color = glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(colorOf());
 		return Landmark.create(WorldLandmarks.GLOBAL, ID, b -> b
 			.add(LandmarkComponentTypes.POS, at)
 			.add(LandmarkComponentTypes.COLOR, color)

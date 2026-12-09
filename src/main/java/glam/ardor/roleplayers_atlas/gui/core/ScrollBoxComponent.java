@@ -1,5 +1,6 @@
 package glam.ardor.roleplayers_atlas.gui.core;
 
+import net.minecraft.client.gui.GuiPipeline;
 import glam.ardor.roleplayers_atlas.RoleplayersAtlas;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -37,12 +38,14 @@ public class ScrollBoxComponent extends Component {
 		boolean hovered = new Rect2i(x, y, ARROW_SIZE, ARROW_SIZE).contains(mouseX, mouseY);
 		int u = (prev ? 0 : ARROW_SIZE);
 		int v = (vertical ? 0 : ARROW_SIZE) + (hovered ? ARROW_SIZE * 2 : 0);
-		context.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ARROW, x, y, u, v, ARROW_SIZE, ARROW_SIZE, ARROW_TEXTURE_WIDTH, ARROW_TEXTURE_HEIGHT);
+		context.blit(GuiPipeline.TEXTURED, ARROW, x, y, u, v, ARROW_SIZE, ARROW_SIZE, ARROW_TEXTURE_WIDTH, ARROW_TEXTURE_HEIGHT);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(context, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		super.extractRenderState(context);
 		if (scrollPos > 0) renderArrow(context, mouseX, mouseY, true);
 		if (scrollPos < getContentSize() - getViewportSize()) renderArrow(context, mouseX, mouseY, false);
 	}
@@ -54,7 +57,7 @@ public class ScrollBoxComponent extends Component {
 		if (hovered) {
 			int numSteps = (int) Math.round((double) getViewportSize() / scrollStep);
 			setScrollPos(scrollPos + numSteps * scrollStep * (prev ? -1 : 1));
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
 			return true;
 		}
 		return false;

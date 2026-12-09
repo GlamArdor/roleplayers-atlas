@@ -16,7 +16,7 @@ public final class AtlasSounds {
 	public static void play(SoundEvent sound, float volume, float pitch) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.getSoundManager() == null) return;
-		client.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+		client.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(sound), pitch, volume));
 	}
 
 	/** Brush-on-parchment rustle while painting territory chunks; throttled so dragging doesn't crackle. */
@@ -26,9 +26,9 @@ public final class AtlasSounds {
 		lastPaintMs = now;
 		if (erasing) {
 			// Scratching ink off the parchment.
-			play(SoundEvents.SAND_STEP, 0.3F, 1.4F);
+			play(SoundEvents.SAND.stepSound().orElseThrow().value(), 0.3F, 1.4F);
 		} else {
-			play(SoundEvents.WOOL_STEP, 0.25F, 1.6F);
+			play(SoundEvents.WOOL.stepSound().orElseThrow().value(), 0.25F, 1.6F);
 		}
 	}
 
@@ -72,7 +72,7 @@ public final class AtlasSounds {
 
 	/** The book shifting between both hands and the off hand. */
 	public static void handShift() {
-		play(SoundEvents.BOOK_PAGE_TURN, 0.5F, 0.8F);
+		play(SoundEvents.BOOK_PAGE_TURN.value(), 0.5F, 0.8F);
 	}
 
 	/** Arrived at what a guide arrow was pointing to: one short bell, then the arrow is done. */
@@ -87,7 +87,7 @@ public final class AtlasSounds {
 
 	/** Export/screenshot finished: a page turn plus the cartographer's approval. */
 	public static void exportDone() {
-		play(SoundEvents.BOOK_PAGE_TURN, 0.7F, 1.0F);
+		play(SoundEvents.BOOK_PAGE_TURN.value(), 0.7F, 1.0F);
 		play(SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 0.6F, 1.0F);
 	}
 }

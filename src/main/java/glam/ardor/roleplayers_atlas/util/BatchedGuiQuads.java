@@ -1,6 +1,6 @@
 package glam.ardor.roleplayers_atlas.util;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -13,7 +13,7 @@ import org.joml.Matrix3x2f;
  * keeps close zoom levels smooth.
  */
 public final class BatchedGuiQuads implements GuiElementRenderState {
-	private final RenderPipeline pipeline;
+	private final GuiPipeline pipeline;
 	private final TextureSetup textureSetup;
 	private final Matrix3x2f pose;
 	private final ScreenRectangle scissorArea;
@@ -23,7 +23,7 @@ public final class BatchedGuiQuads implements GuiElementRenderState {
 	private final int count;
 	private final ScreenRectangle bounds;
 
-	public BatchedGuiQuads(RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, ScreenRectangle scissorArea, float[] quads, int[] colors, int count, ScreenRectangle bounds) {
+	public BatchedGuiQuads(GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, ScreenRectangle scissorArea, float[] quads, int[] colors, int count, ScreenRectangle bounds) {
 		this.pipeline = pipeline;
 		this.textureSetup = textureSetup;
 		this.pose = pose;
@@ -51,7 +51,7 @@ public final class BatchedGuiQuads implements GuiElementRenderState {
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
+	public GuiPipeline pipeline() {
 		return pipeline;
 	}
 

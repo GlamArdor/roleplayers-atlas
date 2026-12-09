@@ -1,5 +1,6 @@
 package glam.ardor.roleplayers_atlas.gui;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.platform.InputConstants;
 import static glam.ardor.roleplayers_atlas.util.AtlasInput.hasAltDown;
 import static glam.ardor.roleplayers_atlas.util.AtlasInput.hasControlDown;
@@ -46,7 +47,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -158,7 +158,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		mapHeight = bookHeight - MAP_BORDER_HEIGHT * 2;
 		mapScale = calculateMapScale();
 
-		playerBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.followPlayer"), RoleplayersAtlas.id("textures/gui/player.png"), DyeColor.GRAY.getTextureDiffuseColor(), null, 7, 8, false, false);
+		playerBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.followPlayer"), RoleplayersAtlas.id("textures/gui/player.png"), glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.GRAY), null, 7, 8, false, false);
 		addChild(playerBookmark).offsetGuiCoords(bookWidth - 10, bookHeight - MAP_BORDER_HEIGHT - BookmarkButton.HEIGHT - 10);
 		playerBookmark.addListener(b -> {
 			selectedButton = playerBookmark;
@@ -169,7 +169,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 
 		// The hearth sits above the player button rather than in the list on the
 		// left: it isn't one of your marks, it's where you wake up.
-		spawnBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.spawn.button"), glam.ardor.roleplayers_atlas.SpawnMarker.texture().id(), glam.ardor.roleplayers_atlas.SpawnMarker.colorOf().getTextureDiffuseColor(), null, 16, 16, false, false) {
+		spawnBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.spawn.button"), glam.ardor.roleplayers_atlas.SpawnMarker.texture().id(), glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(glam.ardor.roleplayers_atlas.SpawnMarker.colorOf()), null, 16, 16, false, false) {
 			// Nothing to point at in this dimension, or the mark is switched
 			// off: the button steps out of the way entirely.
 			private boolean available() {
@@ -177,9 +177,9 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			}
 
 			@Override
-			public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+			public void extractRenderState(GuiGraphicsExtractor context) {
 				if (!available()) return;
-				super.extractRenderState(context, mouseX, mouseY, partialTick);
+				super.extractRenderState(context);
 			}
 
 			@Override
@@ -206,7 +206,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			setTargetPosition(new net.minecraft.server.level.ColumnPos(at.getX(), at.getZ()));
 		});
 
-		addMarkerBookmark = new BookmarkButton(TEXT_ADD_MARKER, ICON_ADD_MARKER, DyeColor.RED.getTextureDiffuseColor(), null, 16, 16, false, false);
+		addMarkerBookmark = new BookmarkButton(TEXT_ADD_MARKER, ICON_ADD_MARKER, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.RED), null, 16, 16, false, false);
 		// Added to sideScrollBox below, not straight to the screen.
 		addMarkerBookmark.addListener(button -> {
 			if (state.is(PLACING_MARKER)) {
@@ -244,7 +244,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 				}
 			}
 		});
-		addTerritoryBookmark = new BookmarkButton(TEXT_ADD_TERRITORY, ICON_ADD_TERRITORY, DyeColor.PURPLE.getTextureDiffuseColor(), null, 16, 16, false, false);
+		addTerritoryBookmark = new BookmarkButton(TEXT_ADD_TERRITORY, ICON_ADD_TERRITORY, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.PURPLE), null, 16, 16, false, false);
 		// Added to sideScrollBox below, not straight to the screen.
 		addTerritoryBookmark.addListener(button -> {
 			if (state.is(PLACING_TERRITORY)) {
@@ -260,7 +260,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			}
 		});
 
-		addLabelBookmark = new BookmarkButton(TEXT_ADD_LABEL, ICON_ADD_LABEL, DyeColor.BROWN.getTextureDiffuseColor(), null, 16, 16, false, false);
+		addLabelBookmark = new BookmarkButton(TEXT_ADD_LABEL, ICON_ADD_LABEL, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.BROWN), null, 16, 16, false, false);
 		// Added to sideScrollBox below, not straight to the screen.
 		addLabelBookmark.addListener(button -> {
 			if (state.is(PLACING_LABEL)) {
@@ -272,7 +272,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			}
 		});
 
-		addRouteBookmark = new BookmarkButton(TEXT_ADD_ROUTE, ICON_ADD_ROUTE, DyeColor.CYAN.getTextureDiffuseColor(), null, 16, 16, false, false);
+		addRouteBookmark = new BookmarkButton(TEXT_ADD_ROUTE, ICON_ADD_ROUTE, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.CYAN), null, 16, 16, false, false);
 		// Added to sideScrollBox below, not straight to the screen.
 		addRouteBookmark.addListener(button -> {
 			if (state.is(PLACING_ROUTE)) {
@@ -286,7 +286,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			}
 		});
 
-		clearTrackingBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.clearTracking"), ICON_CLEAR_TRACKING, DyeColor.LIGHT_GRAY.getTextureDiffuseColor(), null, 16, 16, false, false);
+		clearTrackingBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.clearTracking"), ICON_CLEAR_TRACKING, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.LIGHT_GRAY), null, 16, 16, false, false);
 		// Added to sideScrollBox below, not straight to the screen.
 		clearTrackingBookmark.addListener(button -> {
 			RoleplayersAtlas.trackedMarkers.clear();
@@ -296,7 +296,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			glam.ardor.roleplayers_atlas.TrackedMarkersStore.save();
 		});
 
-		shareMapBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.shareMap"), ICON_SHARE_MAP, DyeColor.ORANGE.getTextureDiffuseColor(), null, 16, 16, false, false);
+		shareMapBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.shareMap"), ICON_SHARE_MAP, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.ORANGE), null, 16, 16, false, false);
 		// Added to sideScrollBox below, not straight to the screen.
 		shareMapBookmark.addListener(button -> {
 			shareMapBookmark.setSelected(false);
@@ -307,7 +307,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			KeyMapping.releaseAll();
 		});
 
-		screenshotBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.screenshot"), ICON_SCREENSHOT, DyeColor.PINK.getTextureDiffuseColor(), null, 16, 16, false, false);
+		screenshotBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.screenshot"), ICON_SCREENSHOT, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.PINK), null, 16, 16, false, false);
 		// Added to sideScrollBox below, not straight to the screen.
 		screenshotBookmark.addListener(button -> {
 			screenshotBookmark.setSelected(false);
@@ -318,7 +318,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			KeyMapping.releaseAll();
 		});
 
-		deleteMarkerBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.delMarker"), ICON_DELETE_MARKER, DyeColor.YELLOW.getTextureDiffuseColor(), null, 16, 16, false, false);
+		deleteMarkerBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.delMarker"), ICON_DELETE_MARKER, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.YELLOW), null, 16, 16, false, false);
 		// Added to sideScrollBox below, not straight to the screen.
 		deleteMarkerBookmark.addListener(button -> {
 			if (state.is(DELETING_MARKER)) {
@@ -329,7 +329,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 				state.switchTo(DELETING_MARKER, this);
 			}
 		});
-		markerVisibilityBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.hideMarkers"), ICON_HIDE_MARKERS, DyeColor.GREEN.getTextureDiffuseColor(), null, 16, 16, false, false);
+		markerVisibilityBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.hideMarkers"), ICON_HIDE_MARKERS, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.GREEN), null, 16, 16, false, false);
 		// Added to sideScrollBox below, not straight to the screen.
 		markerVisibilityBookmark.addListener(button -> {
 			selectedButton = null;
@@ -340,7 +340,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 				state.switchTo(HIDING_MARKERS, this);
 			}
 		});
-		editBiomesBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.editBiomes"), ICON_EDIT_BIOMES, DyeColor.LIME.getTextureDiffuseColor(), null, 16, 16, false, false);
+		editBiomesBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.editBiomes"), ICON_EDIT_BIOMES, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.LIME), null, 16, 16, false, false);
 		// Pressed once, it waits for a click on the map and opens the window on
 		// whatever biome is there. Pressed again, it opens the whole list.
 		editBiomesBookmark.addListener(button -> {
@@ -360,7 +360,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		});
 		// A town players built is invisible to the game, so the cartographer draws
 		// it: mark out the cells, then say which piece goes on them.
-		paintCityBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.paintCity"), ICON_PAINT_CITY, DyeColor.MAGENTA.getTextureDiffuseColor(), null, 16, 16, false, false);
+		paintCityBookmark = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.paintCity"), ICON_PAINT_CITY, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.MAGENTA), null, 16, 16, false, false);
 		// First press takes the tool up; pressing it again reaches for the box of
 		// pieces, the same as right-clicking the map does. The tool is put down
 		// with Enter or Escape.
@@ -426,7 +426,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 	}
 
 	public void prepareToOpen() {
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.25F));
 
 		this.player = Minecraft.getInstance().player;
 		this.dim = Minecraft.getInstance().level.dimension();
@@ -484,7 +484,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 				name = net.minecraft.network.chat.Component.translatable(meta.name());
 			} catch (NullPointerException | IOException | NoSuchElementException e) {
 				name = net.minecraft.network.chat.Component.nullToEmpty(WordUtils.capitalizeFully(dimension.identifier().getPath().replaceAll("[/_-]", " ")));
-				backgroundTint = DyeColor.byId(dimension.identifier().toString().hashCode() & 15).getTextureDiffuseColor();
+				backgroundTint = glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.byId(dimension.identifier().toString().hashCode() & 15));
 			}
 			BookmarkButton bookmark = new BookmarkButton(name, iconId, backgroundTint, null, 16, 16, false, true);
 			bookmark.setSelected(dimension.equals(dim));
@@ -566,7 +566,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 					if (!worldAtlasData.deleteLandmark(dim, landmark)) return;
 					if (RoleplayersAtlas.trackedMarkers.remove(RoleplayersAtlas.trackKey(landmark))) glam.ardor.roleplayers_atlas.TrackedMarkersStore.save();
 					updateBookmarkerList();
-					Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1F, 0.5F));
+					Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT), 1F, 0.5F));
 					if (!hasShiftDown()) {
 						state.switchTo(NORMAL, this);
 					}
@@ -716,7 +716,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		int y = MAP_BORDER_HEIGHT + 8;
 
 		// Magnifier tab: toggles the bookmark search field beside it.
-		searchTab = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.search"), ICON_SEARCH, DyeColor.LIGHT_GRAY.getTextureDiffuseColor(), null, 16, 16, true, false) {
+		searchTab = new BookmarkButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.search"), ICON_SEARCH, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.LIGHT_GRAY), null, 16, 16, true, false) {
 			{
 				clickSound = null; // the spyglass sound replaces the generic click
 			}
@@ -740,7 +740,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		// would mean never changing it.
 		// A book rather than a letter: the layer tabs below are letters, and a
 		// fifth letter among them read as one more layer instead of a control.
-		sortTab = new BookmarkButton(sortTabTitle(), ICON_SORT, DyeColor.LIGHT_BLUE.getTextureDiffuseColor(), null, 16, 16, true, false);
+		sortTab = new BookmarkButton(sortTabTitle(), ICON_SORT, glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.LIGHT_BLUE), null, 16, 16, true, false);
 		addChild(sortTab).setRelativeCoords(-14, y);
 		sortTab.addListener(button -> {
 			glam.ardor.roleplayers_atlas.AtlasConfig.MarkerSort[] orders = glam.ardor.roleplayers_atlas.AtlasConfig.MarkerSort.values();
@@ -770,7 +770,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			layerTabLayers.put(tab, layer);
 		}
 
-		addLayerTab = new LetterTabButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.addLayer"), "+", DyeColor.GRAY.getTextureDiffuseColor(), false);
+		addLayerTab = new LetterTabButton(net.minecraft.network.chat.Component.translatable("gui.roleplayers_atlas.addLayer"), "+", glam.ardor.roleplayers_atlas.util.DyeColors.diffuse(DyeColor.GRAY), false);
 		addChild(addLayerTab).setRelativeCoords(-14, y);
 		addLayerTab.addListener(button -> {
 			addLayerTab.setSelected(false);
@@ -1085,7 +1085,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		double dx = bx - ax;
 		double dy = by - ay;
 		double lenSq = dx * dx + dy * dy;
-		double t = lenSq < 1.0E-6 ? 0 : net.minecraft.util.Mth.clamp(((px - ax) * dx + (py - ay) * dy) / lenSq, 0, 1);
+		double t = lenSq < 1.0E-6 ? 0 : Math.min(Math.max(((px - ax) * dx + (py - ay) * dy) / lenSq, 0), 1);
 		return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 	}
 
@@ -1095,7 +1095,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		context.pose().pushMatrix();
 		context.pose().translate(x, y);
 		context.pose().scale(0.5F, 0.5F);
-		context.blit(RenderPipelines.GUI_TEXTURED, GUIDE_ARROW, 0, 0, 0, 0, 16, 16, 16, 16, 0xFFE8C878);
+		context.blit(GuiPipeline.TEXTURED, GUIDE_ARROW, 0, 0, 0, 0, 16, 16, 16, 16, 0xFFE8C878);
 		context.pose().popMatrix();
 	}
 
@@ -1641,7 +1641,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			} else if (state.is(DELETING_MARKER) && hoveredLandmark != null && isMouseOverMap && mouseState == InputConstants.MOUSE_BUTTON_LEFT) {
 				if (worldAtlasData.deleteLandmark(dim, hoveredLandmark)) {
 					updateBookmarkerList();
-					Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1F, 0.5F));
+					Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT), 1F, 0.5F));
 				}
 			} else if (state.is(PICKING_BIOME) && isMouseOverMap && mouseState == InputConstants.MOUSE_BUTTON_RIGHT) {
 				// Held still it names a biome; dragged it pans. Which one it was
@@ -1741,7 +1741,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			}
 		}
 		if (newPrevDimScale != 0) prevDimScale = newPrevDimScale;
-		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.1F));
+		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.1F, 0.25F));
 		updateAtlasData();
 	}
 
@@ -2124,10 +2124,10 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		if (tileChunks == 1) {
 			if (tilePixels >= maxTilePixels) return false;
 			tilePixels <<= 1;
-			if (playSound) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SPYGLASS_USE, 1.0F));
+			if (playSound) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.SPYGLASS_USE), 1.0F, 0.25F));
 		} else {
 			tileChunks >>= 1;
-			if (playSound) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+			if (playSound) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.25F));
 		}
 		mapOffsetX *= 2;
 		mapOffsetY *= 2;
@@ -2140,10 +2140,10 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		if (tilePixels == 16) {
 			if (tileChunks >= maxTileChunks) return false;
 			tileChunks <<= 1;
-			if (playSound) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+			if (playSound) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.25F));
 		} else {
 			tilePixels >>= 1;
-			if (playSound) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SPYGLASS_USE, 1.0F));
+			if (playSound) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SoundEvents.SPYGLASS_USE), 1.0F, 0.25F));
 		}
 		mapOffsetX /= 2;
 		mapOffsetY /= 2;
@@ -2161,7 +2161,9 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
 		// No manual renderBackground: since 1.21.6 the framework backgrounds the
 		// screen in renderWithTooltip before render() and forbids a second blur.
 		updatePanAnimation();
@@ -2179,11 +2181,11 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			context.fill(getGuiX(), getGuiY(), getGuiX() + bookWidth, getGuiY() + bookHeight, 0xFFE7D29E);
 		} else if (fullscreen) {
 			int left_width = bookWidth / 2 - 15;
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FULLSCREEN, getGuiX(), getGuiY(), left_width, bookHeight);
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FULLSCREEN_M, getGuiX() + left_width, getGuiY(), 29, bookHeight);
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FULLSCREEN_R, getGuiX() + left_width + 29, getGuiY(), left_width + 1, bookHeight);
+			context.blitSprite(GuiPipeline.TEXTURED, BOOK_FULLSCREEN, getGuiX(), getGuiY(), left_width, bookHeight);
+			context.blitSprite(GuiPipeline.TEXTURED, BOOK_FULLSCREEN_M, getGuiX() + left_width, getGuiY(), 29, bookHeight);
+			context.blitSprite(GuiPipeline.TEXTURED, BOOK_FULLSCREEN_R, getGuiX() + left_width + 29, getGuiY(), left_width + 1, bookHeight);
 		} else {
-			context.blit(RenderPipelines.GUI_TEXTURED, BOOK, getGuiX(), getGuiY(), 0, 0, bookWidth, bookHeight, bookWidth, bookHeight);
+			context.blit(GuiPipeline.TEXTURED, BOOK, getGuiX(), getGuiY(), 0, 0, bookWidth, bookHeight, bookWidth, bookHeight);
 		}
 
 		if (worldAtlasData == null) return;
@@ -2197,11 +2199,11 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		if (!isExporting()) {
 			if (fullscreen) {
 				int left_width = bookWidth / 2 - 15;
-				context.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_FULLSCREEN, getGuiX(), getGuiY(), left_width, bookHeight);
-				context.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_FULLSCREEN_M, getGuiX() + left_width, getGuiY(), 29, bookHeight);
-				context.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_FULLSCREEN_R, getGuiX() + left_width + 29, getGuiY(), left_width + 1, bookHeight);
+				context.blitSprite(GuiPipeline.TEXTURED, BOOK_FRAME_FULLSCREEN, getGuiX(), getGuiY(), left_width, bookHeight);
+				context.blitSprite(GuiPipeline.TEXTURED, BOOK_FRAME_FULLSCREEN_M, getGuiX() + left_width, getGuiY(), 29, bookHeight);
+				context.blitSprite(GuiPipeline.TEXTURED, BOOK_FRAME_FULLSCREEN_R, getGuiX() + left_width + 29, getGuiY(), left_width + 1, bookHeight);
 			} else {
-				context.blit(RenderPipelines.GUI_TEXTURED, BOOK_FRAME, getGuiX(), getGuiY(), 0, 0, bookWidth, bookHeight, bookWidth, bookHeight);
+				context.blit(GuiPipeline.TEXTURED, BOOK_FRAME, getGuiX(), getGuiY(), 0, 0, bookWidth, bookHeight, bookWidth, bookHeight);
 			}
 		}
 		context.pose().pushMatrix();
@@ -2539,11 +2541,11 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 
 		if (fullscreen) {
 			int left_width = bookWidth / 2 - 15;
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN, getGuiX(), getGuiY(), left_width, bookHeight);
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN_M, getGuiX() + left_width, getGuiY(), 29, bookHeight);
-			context.blitSprite(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN_R, getGuiX() + left_width + 29, getGuiY(), left_width + 1, bookHeight);
+			context.blitSprite(GuiPipeline.TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN, getGuiX(), getGuiY(), left_width, bookHeight);
+			context.blitSprite(GuiPipeline.TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN_M, getGuiX() + left_width, getGuiY(), 29, bookHeight);
+			context.blitSprite(GuiPipeline.TEXTURED, BOOK_FRAME_NARROW_FULLSCREEN_R, getGuiX() + left_width + 29, getGuiY(), left_width + 1, bookHeight);
 		} else {
-			context.blit(RenderPipelines.GUI_TEXTURED, BOOK_FRAME_NARROW, getGuiX(), getGuiY(), 0, 0, bookWidth, bookHeight, bookWidth, bookHeight);
+			context.blit(GuiPipeline.TEXTURED, BOOK_FRAME_NARROW, getGuiX(), getGuiY(), 0, 0, bookWidth, bookHeight, bookWidth, bookHeight);
 		}
 
 		markerScrollBox.getViewport().setClipped(state.is(HIDING_MARKERS));
@@ -2567,11 +2569,11 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		context.pose().popMatrix();
 
 		if (state.is(PLACING_MARKER)) {
-			context.blit(RenderPipelines.GUI_TEXTURED, markerModal.selectedTexture.id(), mouseX + markerModal.selectedTexture.offsetX(), mouseY + markerModal.selectedTexture.offsetY(), 0, 0, markerModal.selectedTexture.textureWidth(), markerModal.selectedTexture.textureHeight(), markerModal.selectedTexture.textureWidth(), markerModal.selectedTexture.textureHeight(), 0x80FFFFFF);
+			context.blit(GuiPipeline.TEXTURED, markerModal.selectedTexture.id(), mouseX + markerModal.selectedTexture.offsetX(), mouseY + markerModal.selectedTexture.offsetY(), 0, 0, markerModal.selectedTexture.textureWidth(), markerModal.selectedTexture.textureHeight(), markerModal.selectedTexture.textureWidth(), markerModal.selectedTexture.textureHeight(), 0x80FFFFFF);
 		}
 
 		if (state.is(PLACING_LABEL)) {
-			context.blit(RenderPipelines.GUI_TEXTURED, ICON_ADD_LABEL, mouseX - 8, mouseY - 8, 0, 0, 16, 16, 16, 16, 0x80FFFFFF);
+			context.blit(GuiPipeline.TEXTURED, ICON_ADD_LABEL, mouseX - 8, mouseY - 8, 0, 0, 16, 16, 16, 16, 0x80FFFFFF);
 		}
 
 		addMarkerBookmark.setTitle(hasShiftDown() ? TEXT_ADD_MARKER_HERE : TEXT_ADD_MARKER);
@@ -2603,26 +2605,26 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 
 		if (markerModal.getParent() != null) {
 			markerModal.setClipped(true);
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 			markerModal.setClipped(false);
-			markerModal.extractRenderState(context, trueMouseX, trueMouseY, partialTick);
+			markerModal.extractRenderState(context);
 		} else if (shareModal.getParent() != null) {
 			shareModal.setClipped(true);
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 			shareModal.setClipped(false);
-			shareModal.extractRenderState(context, trueMouseX, trueMouseY, partialTick);
+			shareModal.extractRenderState(context);
 		} else if (layerModal.getParent() != null) {
 			layerModal.setClipped(true);
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 			layerModal.setClipped(false);
-			layerModal.extractRenderState(context, trueMouseX, trueMouseY, partialTick);
+			layerModal.extractRenderState(context);
 		} else if (screenshotModal.getParent() != null) {
 			screenshotModal.setClipped(true);
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 			screenshotModal.setClipped(false);
-			screenshotModal.extractRenderState(context, trueMouseX, trueMouseY, partialTick);
+			screenshotModal.extractRenderState(context);
 		} else {
-			super.extractRenderState(context, mouseX, mouseY, partialTick);
+			super.extractRenderState(context);
 		}
 
 		if (isExporting()) {
@@ -2645,7 +2647,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			int boxY = searchTab.getGuiY() + 2;
 			searchField.setPosition(boxX + 4, boxY + 3);
 			context.fill(boxX, boxY, boxX + 110, boxY + 14, 0xAA4A4640);
-			searchField.extractRenderState(context, mouseX, mouseY, partialTick);
+			searchField.extractRenderState(context);
 		}
 
 		// Real mouse coords (no matrix translate): the tooltip positioner clamps

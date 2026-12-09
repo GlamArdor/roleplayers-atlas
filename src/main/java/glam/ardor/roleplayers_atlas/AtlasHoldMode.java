@@ -107,7 +107,7 @@ public final class AtlasHoldMode {
 		shiftLastMs = now;
 		float target = shiftTargetNow();
 		float before = shiftValue;
-		shiftValue += Mth.clamp(target - shiftValue, -step, step);
+		shiftValue += Math.min(Math.max(target - shiftValue, -step), step);
 		// A page rustle as the book starts moving between hands.
 		if (before <= 0.001F && shiftValue > 0.001F) AtlasSounds.handShift();
 		if (before >= 0.999F && shiftValue < 0.999F) AtlasSounds.handShift();
@@ -150,22 +150,22 @@ public final class AtlasHoldMode {
 	/** 0..1 raw progress of the draw (rise) phase; runs backwards while closing. */
 	public static float drawProgress() {
 		if (!active) return 1;
-		if (closing) return 1 - Mth.clamp((Util.getMillis() - closingAt - CLOSE_DRAW_START_MS) / (float) CLOSE_DRAW_MS, 0f, 1f);
-		return Mth.clamp((Util.getMillis() - activatedAt) / (float) DRAW_MS, 0f, 1f);
+		if (closing) return 1 - Math.min(Math.max((Util.getMillis() - closingAt - CLOSE_DRAW_START_MS) / (float) CLOSE_DRAW_MS, 0f), 1f);
+		return Math.min(Math.max((Util.getMillis() - activatedAt) / (float) DRAW_MS, 0f), 1f);
 	}
 
 	/** 0..1 raw progress of the off-hand reaching in; runs backwards while closing. */
 	public static float armProgress() {
 		if (!active) return 1;
-		if (closing) return 1 - Mth.clamp((Util.getMillis() - closingAt - CLOSE_ARM_START_MS) / (float) CLOSE_ARM_MS, 0f, 1f);
-		return Mth.clamp((Util.getMillis() - activatedAt - ARM_START_MS) / (float) ARM_MS, 0f, 1f);
+		if (closing) return 1 - Math.min(Math.max((Util.getMillis() - closingAt - CLOSE_ARM_START_MS) / (float) CLOSE_ARM_MS, 0f), 1f);
+		return Math.min(Math.max((Util.getMillis() - activatedAt - ARM_START_MS) / (float) ARM_MS, 0f), 1f);
 	}
 
 	/** 0..1 raw progress of the page-open phase; runs backwards while closing. */
 	public static float openProgress() {
 		if (!active) return 1;
-		if (closing) return 1 - Mth.clamp((Util.getMillis() - closingAt) / (float) CLOSE_COVER_MS, 0f, 1f);
-		return Mth.clamp((Util.getMillis() - activatedAt - OPEN_START_MS) / (float) OPEN_MS, 0f, 1f);
+		if (closing) return 1 - Math.min(Math.max((Util.getMillis() - closingAt) / (float) CLOSE_COVER_MS, 0f), 1f);
+		return Math.min(Math.max((Util.getMillis() - activatedAt - OPEN_START_MS) / (float) OPEN_MS, 0f), 1f);
 	}
 
 	/**
@@ -176,7 +176,7 @@ public final class AtlasHoldMode {
 	public static float labelAlpha() {
 		if (!active) return 1;
 		if (closing || pendingClose) return 0;
-		return Mth.clamp((Util.getMillis() - activatedAt - (OPEN_START_MS + OPEN_MS)) / 200f, 0f, 1f);
+		return Math.min(Math.max((Util.getMillis() - activatedAt - (OPEN_START_MS + OPEN_MS)) / 200f, 0f), 1f);
 	}
 
 	public static float easeOutCubic(float t) {

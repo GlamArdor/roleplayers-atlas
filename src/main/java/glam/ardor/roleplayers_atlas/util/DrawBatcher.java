@@ -1,5 +1,6 @@
 package glam.ardor.roleplayers_atlas.util;
 
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -11,9 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 
 public class DrawBatcher implements AutoCloseable {
@@ -122,12 +122,12 @@ public class DrawBatcher implements AutoCloseable {
 			Matrix3x2f pose = new Matrix3x2f(context.pose());
 			ScreenRectangle scissor = context.scissorStack.peek();
 			// Textures carry their own sampler since 1.21.9, and TextureSetup now wants both.
-			AbstractTexture boundTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
-			TextureSetup textureSetup = TextureSetup.singleTexture(boundTexture.getTextureView(), boundTexture.getSampler());
+			TextureHandle boundTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
+			TextureSetup textureSetup = TextureSetup.singleTexture(boundTexture.textureView(), boundTexture.sampler());
 			ScreenRectangle bounds = new ScreenRectangle((int) Math.floor(guiMinX), (int) Math.floor(guiMinY), (int) Math.ceil(guiMaxX - guiMinX), (int) Math.ceil(guiMaxY - guiMinY)).transformMaxBounds(pose);
 			if (scissor != null) bounds = bounds.intersection(scissor);
 			if (bounds != null) {
-				context.guiRenderState.addGuiElement(new BatchedGuiQuads(RenderPipelines.GUI_TEXTURED, textureSetup, pose, scissor, guiQuads.toFloatArray(), guiColors.toIntArray(), guiColors.size(), bounds));
+				context.guiRenderState.addGuiElement(new BatchedGuiQuads(GuiPipeline.TEXTURED, textureSetup, pose, scissor, guiQuads.toFloatArray(), guiColors.toIntArray(), guiColors.size(), bounds));
 			}
 			guiQuads = null;
 			guiColors = null;

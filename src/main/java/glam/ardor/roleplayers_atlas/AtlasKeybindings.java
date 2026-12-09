@@ -35,7 +35,7 @@ public class AtlasKeybindings {
 
 	/** Nudge the held-atlas size, clamped to the config range, and remember it. */
 	private static void adjustHandScale(int delta) {
-		int v = net.minecraft.util.Mth.clamp(RoleplayersAtlas.CONFIG.handheldScale + delta, 50, 200);
+		int v = Math.min(Math.max(RoleplayersAtlas.CONFIG.handheldScale + delta, 50), 200);
 		if (v != RoleplayersAtlas.CONFIG.handheldScale) {
 			RoleplayersAtlas.CONFIG.handheldScale = v;
 			RoleplayersAtlas.CONFIG.saveFields();
@@ -61,7 +61,7 @@ public class AtlasKeybindings {
 				// First press: draw the book into the player's hands.
 				
 				AtlasHoldMode.activate();
-				client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+				client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.25F));
 			}
 		}
 	}

@@ -1,10 +1,10 @@
 package glam.ardor.roleplayers_atlas.gui;
 
+import net.minecraft.client.gui.GuiPipeline;
 import glam.ardor.roleplayers_atlas.RoleplayersAtlas;
 import glam.ardor.roleplayers_atlas.gui.core.ToggleButtonComponent;
 import glam.ardor.roleplayers_atlas.util.ColorUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -61,16 +61,19 @@ public class BookmarkButton extends ToggleButtonComponent {
 
 	public void drawIcon(GuiGraphicsExtractor context, int x, int y) {
 		int tint = iconTint != null ? ARGB.color(255, (int) (iconTint[0] * 255), (int) (iconTint[1] * 255), (int) (iconTint[2] * 255)) : 0xFFFFFFFF;
-		context.blit(RenderPipelines.GUI_TEXTURED, iconTexture, x, y, 0, 0, iconWidth, iconHeight, iconWidth, iconHeight, tint);
+		context.blit(GuiPipeline.TEXTURED, iconTexture, x, y, 0, 0, iconWidth, iconHeight, iconWidth, iconHeight, tint);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		float partialTick = context.partialTicks();
 		boolean mouseOver = isMouseOver(mouseX, mouseY);
 		boolean isExtended = mouseOver || isSelected();
 
 		int backgroundArgb = backgroundTint != null ? ARGB.color(255, (int) (backgroundTint[0] * 255), (int) (backgroundTint[1] * 255), (int) (backgroundTint[2] * 255)) : 0xFFFFFFFF;
-		context.blit(RenderPipelines.GUI_TEXTURED, backgroundTexture, getGuiX(), getGuiY(), !vertical || isExtended ? 0 : HEIGHT, vertical || isExtended ? 0 : HEIGHT, vertical ? HEIGHT : WIDTH, vertical ? WIDTH : HEIGHT, vertical ? HEIGHT : WIDTH, vertical ? WIDTH : HEIGHT, vertical ? HEIGHT * 2 : WIDTH, vertical ? WIDTH : HEIGHT * 2, backgroundArgb);
+		context.blit(GuiPipeline.TEXTURED, backgroundTexture, getGuiX(), getGuiY(), !vertical || isExtended ? 0 : HEIGHT, vertical || isExtended ? 0 : HEIGHT, vertical ? HEIGHT : WIDTH, vertical ? WIDTH : HEIGHT, vertical ? HEIGHT : WIDTH, vertical ? WIDTH : HEIGHT, vertical ? HEIGHT * 2 : WIDTH, vertical ? WIDTH : HEIGHT * 2, backgroundArgb);
 
 		if (iconTexture != null) {
 			int iconX = getGuiX() + (!vertical ? (10 - iconWidth / 2 + (isExtended ? (backwards ? 3 : 1) : (backwards ? 4 : 0))) : (9 - iconHeight / 2));
@@ -103,7 +106,7 @@ public class BookmarkButton extends ToggleButtonComponent {
 			java.util.List<Component> lines = new java.util.ArrayList<>();
 			lines.add(title);
 			for (net.minecraft.network.chat.FormattedText line : font.getSplitter().splitLines(hint.getString(), 190, net.minecraft.network.chat.Style.EMPTY)) {
-				lines.add(Component.literal(line.getString()).withStyle(net.minecraft.ChatFormatting.GRAY));
+				lines.add(Component.literal(line.getString(Integer.MAX_VALUE)).withStyle(net.minecraft.ChatFormatting.GRAY));
 			}
 			tooltipLines = lines;
 		}

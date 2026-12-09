@@ -47,7 +47,7 @@ public final class MapTeleport {
 			case OFF -> false;
 			case AUTO -> {
 				ClientPacketListener handler = Minecraft.getInstance().getConnection();
-				yield handler != null && handler.getCommands().getRoot().getChild(commandName()) != null;
+				yield handler != null && ((glam.ardor.roleplayers_atlas.mixin.AccessCommandBox) handler.commandSuggestions()).roleplayers_atlas$dispatcher().getRoot().getChild(commandName()) != null;
 			}
 		};
 	}

@@ -27,8 +27,22 @@ public class MixinHeldItemRenderer {
 	// inventory. While the main hand is empty the book fills both hands; with
 	// an item there it moves to the off hand (whose own item is hidden in
 	// first person), and the main hand renders its real item.
+	/**
+	 * Whether the arm being drawn holds the virtual atlas. 26.4 no longer hands the stack to the map
+	 * drawing (only which hand it is), so the choice made here for the arm is remembered for it.
+	 */
+	@org.spongepowered.asm.mixin.Unique
+	private boolean roleplayers_atlas$virtualArm;
+
 	@ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true)
 	private ItemStack roleplayers_atlas$virtualAtlas(ItemStack stack, PlayerRenderState player, FirstPersonHandsAndItemsRenderState handsState, float tickDelta, float pitch, InteractionHand hand, float swingProgress, ItemStack stackArg, float equipProgress, PoseStack matrices, SubmitNodeCollector vertexConsumers, int light) {
+		ItemStack chosen = roleplayers_atlas$chooseStack(stack, hand);
+		roleplayers_atlas$virtualArm = chosen == AtlasHoldMode.getVirtualStack();
+		return chosen;
+	}
+
+	@org.spongepowered.asm.mixin.Unique
+	private static ItemStack roleplayers_atlas$chooseStack(ItemStack stack, InteractionHand hand) {
 		if (!AtlasHoldMode.isActive()) return stack;
 		if (!AtlasHoldMode.bookInSmallHand()) {
 			// Big book fills both hands: virtual atlas in the main hand, whatever
@@ -49,16 +63,9 @@ public class MixinHeldItemRenderer {
 		return AtlasHoldMode.bookInSmallHand() ? AtlasHoldMode.getVirtualStack() : ItemStack.EMPTY;
 	}
 
-	// The two-handed map path reads the mainHand field directly instead of the
-	// stack argument, so swap the virtual atlas in there too.
-	@ModifyExpressionValue(method = "renderTwoHandedMap", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;mainHandItem:Lnet/minecraft/world/item/ItemStack;"))
-	private ItemStack roleplayers_atlas$virtualAtlasBothHands(ItemStack stack) {
-		return AtlasHoldMode.isActive() && !AtlasHoldMode.bookInSmallHand() ? AtlasHoldMode.getVirtualStack() : stack;
-	}
-
 	// Field mode choreography: the main hand draws the closed book alone, then
 	// the off hand reaches in from the side to open the cover.
-	@WrapMethod(method = "renderMapHand")
+	@WrapMethod(method = "submitMapHand")
 	private void roleplayers_atlas$offHandReachesIn(PoseStack matrices, SubmitNodeCollector vertexConsumers, int light, HumanoidArm arm, PlayerRenderState playerState, Operation<Void> original) {
 		Minecraft client = Minecraft.getInstance();
 		if (AtlasHoldMode.isActive() && client.player != null && arm != client.player.getMainArm()) {
@@ -95,12 +102,11 @@ public class MixinHeldItemRenderer {
 		}
 		return equipProgress;
 	}
-	@Inject(method = "renderMap", at = @At("HEAD"), cancellable = true)
-	protected void renderFirstPersonAtlas(PoseStack matrices, SubmitNodeCollector vertexConsumers, int light, ItemStack stack, boolean mainHand, FirstPersonHandsAndItemsRenderState handsState, CallbackInfo ci) {
+	@Inject(method = "submitMap", at = @At("HEAD"), cancellable = true)
+	protected void renderFirstPersonAtlas(PoseStack matrices, SubmitNodeCollector vertexConsumers, int light, boolean mainHand, FirstPersonHandsAndItemsRenderState handsState, CallbackInfo ci) {
 		if (Minecraft.getInstance().player == null || Minecraft.getInstance().level == null) return;
-		// Reference check first: the field-mode virtual stack is a singleton and
-		// must not depend on locale-sensitive display-name matching.
-		if (stack != AtlasHoldMode.getVirtualStack()) {
+		// Only the arm the virtual atlas was given to; the map drawing itself is told nothing but the hand.
+		if (!roleplayers_atlas$virtualArm) {
 			return;
 		}
 		HandheldAtlasRenderer.fromContext(Minecraft.getInstance().player).renderHandheldAtlas(matrices, vertexConsumers, light);

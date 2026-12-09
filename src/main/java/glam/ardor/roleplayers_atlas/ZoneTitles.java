@@ -52,7 +52,7 @@ public final class ZoneTitles {
 
 	public static void init() {
 		ClientTickEvents.END_CLIENT_TICK.register(ZoneTitles::tick);
-		HudElementRegistry.addLast(RoleplayersAtlas.id("zone_title"), ZoneTitles::extractRenderState);
+		HudElementRegistry.addLast(RoleplayersAtlas.id("zone_title"), graphics -> extractRenderState(graphics, graphics.deltaTracker()));
 	}
 
 	private static void tick(Minecraft client) {
@@ -174,7 +174,7 @@ public final class ZoneTitles {
 		float alpha = t < FADE_IN_MS
 			? t / (float) FADE_IN_MS
 			: t > FADE_IN_MS + holdMs ? 1 - (t - FADE_IN_MS - holdMs) / (float) FADE_OUT_MS : 1;
-		int a = (int) (Mth.clamp(alpha, 0, 1) * 255);
+		int a = (int) (Math.min(Math.max(alpha, 0), 1) * 255);
 		if (a < 8) return;
 
 		Component styled = title.copy().withStyle(ChatFormatting.ITALIC);

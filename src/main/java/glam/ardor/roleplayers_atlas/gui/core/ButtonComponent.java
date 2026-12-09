@@ -36,7 +36,7 @@ public class ButtonComponent extends Component {
 	@SuppressWarnings("unchecked")
 	public void onClick() {
 		if (clickSound != null) {
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(clickSound, 1.0F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(clickSound), 1.0F, 0.25F));
 		}
 
 		for (IButtonListener listener : listeners) {
