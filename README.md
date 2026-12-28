@@ -5,6 +5,9 @@ A hand-drawn clientside atlas for roleplay servers – territories, roads, quill
 <b>Requires <a href="https://modrinth.com/mod/surveyor">Surveyor Map Framework</a>.</b><br/>
 </center>
 
+[![Support me on Boosty](https://img.shields.io/badge/Support_me-Boosty-F15F2C?logo=boosty&logoColor=white)](https://boosty.to/glam_ardor?utm_source=github&utm_medium=readme&utm_campaign=roleplayers-atlas)
+
+
 ---
 
 A fork of [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4) by [Sisby folk](https://github.com/sisby-folk), ported to 1.21.8 and rebuilt around one idea: on a roleplay server a map isn't a HUD, it's a document. You draw it, you sign it, you date it, and you give it to someone who then knows the place only by your word until they go and see it for themselves.
@@ -114,3 +117,9 @@ This fork is maintained by Glam_Ardor.
 ## Licence
 
 LGPL-3.0-or-later for code, CC BY-NC-SA for assets – inherited from upstream and unchanged. Both are copyleft: anything adapted from this mod has to carry the same terms.
+
+## Links
+
+This mod is free. If you like it, [support me on Boosty](https://boosty.to/glam_ardor?utm_source=github&utm_medium=readme&utm_campaign=roleplayers-atlas): it helps me keep making new ones. My Figura avatars live there too.
+
+[Boosty](https://boosty.to/glam_ardor?utm_source=github&utm_medium=readme&utm_campaign=roleplayers-atlas) · [Modrinth](https://modrinth.com/user/Glam_Ardor) · [GitHub](https://github.com/GlamArdor) · [Codeberg](https://codeberg.org/Glam_Ardor) · [Discord](https://discord.com/users/276416041188458499)
